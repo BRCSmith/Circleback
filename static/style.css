@@ -226,3 +226,23 @@ summary { color: var(--green); font-size: 13px; font-weight: 700; }
   content: ""; position: absolute; bottom: 0; left: 0; width: 10px;
   border-top: 1px solid currentColor; transform: rotate(-45deg); transform-origin: left bottom;
 }
+
+.registry-title { color: var(--green); text-underline-offset: 4px; }
+.registry-title:hover { text-decoration-thickness: 2px; }
+.registry-profile h1 { max-width: 1050px; }
+.registry-profile .hero-meta > .muted { font-size: 13px; }
+.registry-profile .section { margin-top: 28px; }
+.registry-metrics {
+  display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 255px), 1fr));
+  gap: 13px; margin: 0 0 13px;
+}
+.registry-metrics dt { font-size: 13px; }
+.metric-value { font: 400 27px/1.18 var(--serif); padding: 2px 0 5px; }
+.metric-period { color: var(--green); font-size: 12px; }
+.metric-detail { color: var(--muted); font-size: 13px; font-weight: 400; padding: 4px 0 10px; }
+.registry-fields h3 { margin-top: 0; }
+.registry-fields dl { margin: 0; }
+.registry-fields dl > div + div { border-top: 1px solid var(--line); margin-top: 10px; padding-top: 10px; }
+.registry-fields dt { color: var(--ink); font-size: 13px; }
+.registry-fields dd { color: var(--muted); font-size: 13px; font-weight: 400; }
+.registry-fields dd:last-child { margin-top: 3px; font-size: 12px; }

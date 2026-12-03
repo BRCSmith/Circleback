@@ -30,6 +30,7 @@ The browser also imports or refreshes a study by NCT ID. Crossref's DOI command 
 - **FINEARTS-HF** shows the design rationale, primary publication and two secondary analyses. Its prior-trial view shows cited results from TOPCAT and PARAGON-HF and the CHARM-Preserved paper shared with PARAGON-HF.
 - **CAPTURE-HFpEF** shows a planned observational study. **SPIRRIT-HFpEF** shows an interventional study with a reviewed SwedeHF platform link and a separate CTIS record.
 - **Registry directory** starts with eight sources. Four are disease-specific registries sorted by curated topic mappings to the 2026-01 ICD-11 MMS chapters for neoplasms, circulatory conditions and respiratory conditions.
+- **Clinical quality registry profiles** are linked from the directory and relevant trial pages. Profiles include selected publications, documented collection fields, funding disclosures and published metrics. Each figure carries its reporting period, qualifier and source. Enrolment, cumulative registrations and cohorts from individual analyses have distinct labels. The budget section shows operating budgets and other disclosed funding under distinct labels.
 
 ## Evidence and coverage
 

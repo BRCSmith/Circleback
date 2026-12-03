@@ -441,5 +441,605 @@
       "source_url": "https://euclinicaltrials.eu/ctis-public/view/2024-517448-79-00?lang=en",
       "note": "EU trial number 2024-517448-79-00. Consult CTIS for EU recruitment status."
     }
+  ],
+  "registry_documents": [
+    {
+      "registry": "swedehf",
+      "key": "biobank",
+      "title": "An integrated Biobank in the Swedish Heart Failure Registry",
+      "kind": "article",
+      "publication_year": 2026,
+      "doi": "10.1093/eschf/xvag092",
+      "source_url": "https://uu.diva-portal.org/smash/get/diva2%3A2059444/FULLTEXT01.pdf",
+      "summary": "Describes the national registry’s population, data collection and integrated biobank."
+    },
+    {
+      "registry": "swedehf",
+      "key": "reports",
+      "title": "SwedeHF annual reports",
+      "kind": "publication_index",
+      "publication_year": null,
+      "doi": null,
+      "source_url": "https://www.ucr.uu.se/rikssvikt/om-rikssvikt/arsrapporter",
+      "summary": "Registry report archive, including the 2025 SwedeHF appendix."
+    },
+    {
+      "registry": "swedehf",
+      "key": "variables",
+      "title": "SwedeHF variable list",
+      "kind": "data_dictionary",
+      "publication_year": 2025,
+      "doi": null,
+      "source_url": "https://www.ucr.uu.se/rikssvikt/forskning/blanketter-och-mallar/38-forskning/3542-rikssvikt-variabellista-2025-10-21",
+      "summary": "The operator’s variable-list download for Swedish-language data requests."
+    },
+    {
+      "registry": "swedehf",
+      "key": "research",
+      "title": "SwedeHF research and data access",
+      "kind": "registry_overview",
+      "publication_year": null,
+      "doi": null,
+      "source_url": "https://www.ucr.uu.se/rikssvikt-en/research/general-information-research",
+      "summary": "Describes which encounters and variables are captured and how researchers can request data."
+    },
+    {
+      "registry": "swedehf",
+      "key": "funding",
+      "title": "SwedeHF operator’s support disclosure",
+      "kind": "funding",
+      "publication_year": null,
+      "doi": null,
+      "source_url": "https://www.ucr.uu.se/rikssvikt-en/quality-registry/about-swedehf",
+      "summary": "The operator identifies the Swedish Association of Local Authorities and Regions as a supporter since 2004."
+    },
+    {
+      "registry": "swedehf",
+      "key": "mortality",
+      "title": "Trends in heart failure mortality in Sweden between 1997 and 2022",
+      "kind": "article",
+      "publication_year": 2025,
+      "doi": "10.1002/ejhf.3506",
+      "source_url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC11860728/",
+      "summary": "Reports mortality trends using both SwedeHF and Swedish National Patient Register cohorts."
+    },
+    {
+      "registry": "grasp-hf",
+      "key": "design",
+      "title": "GRASP-HF rationale, study design and research implications",
+      "kind": "article",
+      "publication_year": 2025,
+      "doi": "10.1002/ejhf.70065",
+      "source_url": "https://academic.oup.com/eurjhf/article/27/11/2061/8470196",
+      "summary": "Protocol, first-wave cohort and selected variables for acute and chronic heart failure."
+    },
+    {
+      "registry": "grasp-hf",
+      "key": "status",
+      "title": "ESC GRASP-HF study status",
+      "kind": "registry_overview",
+      "publication_year": null,
+      "doi": null,
+      "source_url": "https://www.escardio.org/data-science/patient-data-research/patient-registries-and-observational-data/heart-failure-snapshot-study/",
+      "summary": "Operator updates on recruitment rounds, participating centres and countries."
+    },
+    {
+      "registry": "grasp-hf",
+      "key": "baseline",
+      "title": "Baseline characteristics and use of therapy in GRASP-HF",
+      "kind": "article",
+      "publication_year": 2026,
+      "doi": "10.1093/ejhf/xuag317",
+      "source_url": "https://academic.oup.com/eurjhf/advance-article-abstract/doi/10.1093/ejhf/xuag317/8914418",
+      "summary": "Compares treatment use and hospital outcomes at centres participating or not participating in ICARe-HF."
+    },
+    {
+      "registry": "grasp-hf",
+      "key": "protocol",
+      "title": "GRASP-HF protocol summary",
+      "kind": "registry_overview",
+      "publication_year": 2024,
+      "doi": null,
+      "source_url": "https://www.hra.nhs.uk/planning-and-improving-research/application-summaries/research-summaries/grasp-hf-v10/",
+      "summary": "UK Health Research Authority summary of field collection and follow-up schedules."
+    },
+    {
+      "registry": "grasp-hf",
+      "key": "funding",
+      "title": "ESC industry partner disclosure",
+      "kind": "funding",
+      "publication_year": null,
+      "doi": null,
+      "source_url": "https://www.escardio.org/data-science/patient-data-research/patient-registries-and-observational-data/heart-failure-snapshot-study/",
+      "summary": "The European Society of Cardiology identifies Novartis as an industry partner."
+    },
+    {
+      "registry": "pcor-anz",
+      "key": "report-2024",
+      "title": "PCOR-ANZ Annual Report 2024",
+      "kind": "annual_report",
+      "publication_year": 2025,
+      "doi": null,
+      "source_url": "https://prostatecancerregistry.org/pcor_cms/media/reports/MCS-4508_PCOR-ANZ_Annual_Report_2024_DIGI_FA2.pdf",
+      "summary": "The 2024 report, published in 2025, covers diagnosis, treatment, patient outcomes and data completeness."
+    },
+    {
+      "registry": "pcor-anz",
+      "key": "report-2023",
+      "title": "PCOR-ANZ Annual Report 2023",
+      "kind": "annual_report",
+      "publication_year": 2024,
+      "doi": null,
+      "source_url": "https://prostatecancerregistry.org/pcor_cms/media/reports/pcor-anz_2023_annual_report.pdf",
+      "summary": "Includes changes in biopsy practice and management of low-risk prostate cancer through 2021."
+    },
+    {
+      "registry": "pcor-anz",
+      "key": "publication-index",
+      "title": "PCOR-ANZ research publications",
+      "kind": "publication_index",
+      "publication_year": null,
+      "doi": null,
+      "source_url": "https://prostatecancerregistry.org/publications/research/",
+      "summary": "Operator-maintained list of studies using PCOR-ANZ and jurisdictional registry data."
+    },
+    {
+      "registry": "pcor-anz",
+      "key": "min-dataset",
+      "title": "PCOR-ANZ minimum dataset",
+      "kind": "data_dictionary",
+      "publication_year": 2025,
+      "doi": null,
+      "source_url": "https://prostatecancerregistry.org/pcor_cms/media/reports/MCS-4508_PCOR-ANZ_Annual_Report_2024_DIGI_FA.pdf#page=14",
+      "summary": "The annual report summarises the common clinical dataset and patient-reported outcomes."
+    },
+    {
+      "registry": "pcor-anz",
+      "key": "funding",
+      "title": "PCOR-ANZ funding and transition update",
+      "kind": "funding",
+      "publication_year": 2026,
+      "doi": null,
+      "source_url": "https://prostatecancerregistry.org/governance/funding/",
+      "summary": "Movember reports its cumulative investment and the operational funding transition. The update says that PCOR-New Zealand is funded through April 2028."
+    },
+    {
+      "registry": "isar",
+      "key": "progress",
+      "title": "International Severe Asthma Registry (ISAR): 2017–2024 Status and Progress Update",
+      "kind": "article",
+      "publication_year": 2025,
+      "doi": "10.4046/trd.2024.0198",
+      "source_url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC12010726/",
+      "summary": "Summarises coverage, the research programme and revised data collection standards."
+    },
+    {
+      "registry": "isar",
+      "key": "standards",
+      "title": "ISAR data standards",
+      "kind": "data_dictionary",
+      "publication_year": null,
+      "doi": null,
+      "source_url": "https://www.isar.opcglobal.org/about/standards/index.html",
+      "summary": "Registry operator overview of clinical domains and standardised data collection."
+    },
+    {
+      "registry": "isar",
+      "key": "protocol",
+      "title": "International Severe Asthma Registry study protocol",
+      "kind": "registry_overview",
+      "publication_year": null,
+      "doi": null,
+      "source_url": "https://catalogues.ema.europa.eu/node/3157/administrative-details",
+      "summary": "European Medicines Agency catalogue record for ISAR’s international registry and research programme."
+    },
+    {
+      "registry": "isar",
+      "key": "funding",
+      "title": "ISAR funding disclosure",
+      "kind": "funding",
+      "publication_year": 2025,
+      "doi": null,
+      "source_url": "https://www.isar.opcglobal.org/post/minimizing-steroid-burden-in-severe-asthma-real-world-data-demonstrate-biologics-as-a-game-changer",
+      "summary": "The registry identifies Optimum Patient Care Global and AstraZeneca as co-funders."
+    },
+    {
+      "registry": "pcor-anz",
+      "key": "conservative-management",
+      "kind": "article",
+      "publication_year": 2022,
+      "title": "Large variation in conservative management of low-risk prostate cancer in Australia and New Zealand",
+      "doi": "10.1111/bju.15698",
+      "source_url": "https://pubmed.ncbi.nlm.nih.gov/35076135/",
+      "summary": "Examines use of conservative management across participating PCOR-ANZ jurisdictions."
+    },
+    {
+      "registry": "isar",
+      "key": "biologic-access",
+      "kind": "article",
+      "publication_year": 2024,
+      "title": "Disease burden and access to biologic therapy in patients with severe asthma, 2017–2022",
+      "doi": "10.2147/jaa.s468068",
+      "source_url": "https://www.tandfonline.com/doi/abs/10.2147/JAA.S468068",
+      "summary": "Uses the ISAR dataset to compare disease burden and access to biologics."
+    }
+  ],
+  "registry_metrics": [
+    {
+      "registry": "swedehf",
+      "key": "01-patients",
+      "kind": "enrolment",
+      "label": "Unique patients",
+      "value": 140000,
+      "unit": "patients",
+      "qualifier": "more_than",
+      "reporting_period": "2026 publication snapshot",
+      "detail": "Cumulative unique patients described by the authors.",
+      "source_key": "biobank",
+      "locator": "SwedeHF registry"
+    },
+    {
+      "registry": "swedehf",
+      "key": "02-registrations",
+      "kind": "enrolment",
+      "label": "Registrations",
+      "value": 200000,
+      "unit": "registrations",
+      "qualifier": "more_than",
+      "reporting_period": "2026 publication snapshot",
+      "detail": "Registrations can include multiple encounters for one patient.",
+      "source_key": "biobank",
+      "locator": "SwedeHF registry"
+    },
+    {
+      "registry": "swedehf",
+      "key": "01-hospitals",
+      "kind": "coverage",
+      "label": "Participating hospitals",
+      "value": 69,
+      "unit": "hospitals",
+      "qualifier": "exact",
+      "reporting_period": "2026 publication snapshot",
+      "detail": "The authors report participation by 69 of Sweden’s 76 hospitals.",
+      "source_key": "biobank",
+      "locator": "SwedeHF registry"
+    },
+    {
+      "registry": "grasp-hf",
+      "key": "01-recruited-2025",
+      "kind": "enrolment",
+      "label": "Patients recruited",
+      "value": 1077,
+      "unit": "patients",
+      "qualifier": "exact",
+      "reporting_period": "Oct 2025–Jan 2026",
+      "detail": "Recruitment in the second snapshot round, as reported by ESC.",
+      "source_key": "status",
+      "locator": "Study status"
+    },
+    {
+      "registry": "grasp-hf",
+      "key": "02-enrolled-2024",
+      "kind": "enrolment",
+      "label": "Patients enrolled",
+      "value": 11652,
+      "unit": "patients",
+      "qualifier": "exact",
+      "reporting_period": "Sep 2024–Jan 2025",
+      "detail": "First round total before baseline data validation exclusions.",
+      "source_key": "design",
+      "locator": "Patient population"
+    },
+    {
+      "registry": "grasp-hf",
+      "key": "03-analysis-2024",
+      "kind": "enrolment",
+      "label": "Full analysis dataset",
+      "value": 11345,
+      "unit": "patients",
+      "qualifier": "exact",
+      "reporting_period": "Sep 2024–Jan 2025",
+      "detail": "The design paper reports 307 exclusions from the first-round total at database lock.",
+      "source_key": "design",
+      "locator": "Patient population"
+    },
+    {
+      "registry": "grasp-hf",
+      "key": "01-centres-2025",
+      "kind": "coverage",
+      "label": "Recruiting centres",
+      "value": 37,
+      "unit": "centres",
+      "qualifier": "exact",
+      "reporting_period": "Oct 2025–Jan 2026",
+      "detail": "The centres were in 19 countries.",
+      "source_key": "status",
+      "locator": "Study status"
+    },
+    {
+      "registry": "grasp-hf",
+      "key": "01-baseline-cohort",
+      "kind": "outcomes",
+      "label": "Patients in baseline outcomes analysis",
+      "value": 10936,
+      "unit": "patients",
+      "qualifier": "exact",
+      "reporting_period": "2026 analysis",
+      "detail": "Cohort in the published ICARe-HF comparison.",
+      "source_key": "baseline",
+      "locator": "Abstract"
+    },
+    {
+      "registry": "pcor-anz",
+      "key": "01-cohort",
+      "kind": "enrolment",
+      "label": "Registrants in the annual-report cohort",
+      "value": 56677,
+      "unit": "patients",
+      "qualifier": "exact",
+      "reporting_period": "2020–2022 diagnoses",
+      "detail": "Patients included across Australia and New Zealand for the three reporting years.",
+      "source_key": "report-2024",
+      "locator": "Key findings"
+    },
+    {
+      "registry": "pcor-anz",
+      "key": "02-annual",
+      "kind": "enrolment",
+      "label": "Annual registrations",
+      "value": 20550,
+      "unit": "patients",
+      "qualifier": "exact",
+      "reporting_period": "2022",
+      "detail": "Registrants in Australia and New Zealand for the single reporting year.",
+      "source_key": "report-2024",
+      "locator": "Population coverage"
+    },
+    {
+      "registry": "pcor-anz",
+      "key": "01-estimated-coverage",
+      "kind": "coverage",
+      "label": "Estimated population coverage",
+      "value": 72,
+      "unit": "%",
+      "qualifier": "exact",
+      "reporting_period": "2022",
+      "detail": "The report compares 20,550 registrations with approximately 28,551 diagnosed cases.",
+      "source_key": "report-2024",
+      "locator": "Population coverage"
+    },
+    {
+      "registry": "pcor-anz",
+      "key": "01-variable-count",
+      "kind": "data_collection",
+      "label": "Variables per registrant",
+      "value": 993,
+      "unit": "variables",
+      "qualifier": "up_to",
+      "reporting_period": "2024 annual report",
+      "detail": "Maximum reported collection count. Completeness varies by field.",
+      "source_key": "report-2024",
+      "locator": "Chapter 5"
+    },
+    {
+      "registry": "pcor-anz",
+      "key": "01-active-surveillance",
+      "kind": "outcomes",
+      "label": "Active surveillance for low-risk disease",
+      "value": 80,
+      "unit": "%",
+      "qualifier": "exact",
+      "reporting_period": "2021",
+      "detail": "Initial management approach in 1,646 of 2,070 registered men with low-risk disease.",
+      "source_key": "report-2023",
+      "locator": "Figure 12"
+    },
+    {
+      "registry": "pcor-anz",
+      "key": "01-movember-investment",
+      "kind": "funding",
+      "label": "Cumulative Movember investment",
+      "value": 25000000,
+      "unit": "AUD",
+      "qualifier": "more_than",
+      "reporting_period": "Since 2016, reported in 2026",
+      "detail": "Investment in development and operations over the period reported by the registry.",
+      "source_key": "funding",
+      "locator": "Funding wind-down"
+    },
+    {
+      "registry": "isar",
+      "key": "01-patients",
+      "kind": "enrolment",
+      "label": "Patients represented",
+      "value": 35000,
+      "unit": "patients",
+      "qualifier": "less_than",
+      "reporting_period": "2017–2024 update, published 2025",
+      "detail": "Approximate population included in the standardised dataset at the time of writing.",
+      "source_key": "progress",
+      "locator": "Introduction"
+    },
+    {
+      "registry": "isar",
+      "key": "01-countries",
+      "kind": "coverage",
+      "label": "Countries contributing records",
+      "value": 28,
+      "unit": "countries",
+      "qualifier": "exact",
+      "reporting_period": "2017–2024 update, published 2025",
+      "detail": "Reported geography of the records described in the publication’s introduction.",
+      "source_key": "progress",
+      "locator": "Introduction"
+    },
+    {
+      "registry": "isar",
+      "key": "01-core",
+      "kind": "data_collection",
+      "label": "Revised core variables",
+      "value": 73,
+      "unit": "variables",
+      "qualifier": "exact",
+      "reporting_period": "2023–2024 update",
+      "detail": "The revised core dataset spans 10 categories and includes 33 fields designated as key.",
+      "source_key": "progress",
+      "locator": "Supplementary Table S1"
+    }
+  ],
+  "registry_datapoints": [
+    {
+      "registry": "swedehf",
+      "key": "diagnostics",
+      "domain": "Clinical profile",
+      "label": "Cardiac tests",
+      "detail": "Echocardiography, ECG and selected laboratory measures.",
+      "source_key": "research",
+      "locator": null
+    },
+    {
+      "registry": "swedehf",
+      "key": "history",
+      "domain": "Clinical profile",
+      "label": "Clinical history and vital signs",
+      "detail": "Heart failure characteristics and important comorbidities.",
+      "source_key": "research",
+      "locator": null
+    },
+    {
+      "registry": "swedehf",
+      "key": "treatments",
+      "domain": "Care and follow-up",
+      "label": "Cardiovascular treatment",
+      "detail": "Medication and other cardiovascular interventions.",
+      "source_key": "biobank",
+      "locator": "SwedeHF registry"
+    },
+    {
+      "registry": "swedehf",
+      "key": "qol",
+      "domain": "Care and follow-up",
+      "label": "Symptoms and quality of life",
+      "detail": "Includes the EQ-5D quality-of-life instrument.",
+      "source_key": "biobank",
+      "locator": "SwedeHF registry"
+    },
+    {
+      "registry": "grasp-hf",
+      "key": "profile",
+      "domain": "Presentation and assessment",
+      "label": "Demographics and clinical history",
+      "detail": "Includes risk factors, diagnostic findings and frailty.",
+      "source_key": "protocol",
+      "locator": null
+    },
+    {
+      "registry": "grasp-hf",
+      "key": "qol",
+      "domain": "Presentation and assessment",
+      "label": "Quality of life",
+      "detail": "EQ-5D where it is part of routine care.",
+      "source_key": "protocol",
+      "locator": null
+    },
+    {
+      "registry": "grasp-hf",
+      "key": "medication",
+      "domain": "Treatment and outcomes",
+      "label": "Heart failure therapies",
+      "detail": "Pharmacologic treatment, dose and other interventions.",
+      "source_key": "design",
+      "locator": "Study objectives and statistical plan"
+    },
+    {
+      "registry": "grasp-hf",
+      "key": "follow-up",
+      "domain": "Treatment and outcomes",
+      "label": "Six-month outcomes",
+      "detail": "Survival, cardiovascular deaths and heart failure admissions.",
+      "source_key": "design",
+      "locator": "Study objectives and statistical plan"
+    },
+    {
+      "registry": "pcor-anz",
+      "key": "stage",
+      "domain": "Cancer and diagnosis",
+      "label": "Cancer stage and grade",
+      "detail": "Clinical stage, Gleason score and cancer risk category.",
+      "source_key": "min-dataset",
+      "locator": null
+    },
+    {
+      "registry": "pcor-anz",
+      "key": "psa",
+      "domain": "Cancer and diagnosis",
+      "label": "Prostate-specific antigen",
+      "detail": "PSA level recorded with diagnosis information.",
+      "source_key": "min-dataset",
+      "locator": null
+    },
+    {
+      "registry": "pcor-anz",
+      "key": "treatment",
+      "domain": "Treatments and patient outcomes",
+      "label": "Treatment and management",
+      "detail": "Initial prostate cancer treatment and management, including active surveillance.",
+      "source_key": "min-dataset",
+      "locator": null
+    },
+    {
+      "registry": "pcor-anz",
+      "key": "epic",
+      "domain": "Treatments and patient outcomes",
+      "label": "EPIC-26 functional outcomes",
+      "detail": "Patient-reported urinary, bowel, sexual and hormonal function, with follow-up timing based on management.",
+      "source_key": "min-dataset",
+      "locator": null
+    },
+    {
+      "registry": "isar",
+      "key": "biomarkers",
+      "domain": "Clinical profile and assessment",
+      "label": "Inflammatory biomarkers",
+      "detail": "Blood and sputum eosinophils, IgE and fractional exhaled nitric oxide (FeNO).",
+      "source_key": "standards",
+      "locator": null
+    },
+    {
+      "registry": "isar",
+      "key": "history",
+      "domain": "Clinical profile and assessment",
+      "label": "Clinical history",
+      "detail": "Demographics, comorbidities, diagnostic tests and allergy tests.",
+      "source_key": "standards",
+      "locator": null
+    },
+    {
+      "registry": "isar",
+      "key": "utilisation",
+      "domain": "Clinical profile and assessment",
+      "label": "Hospital resource use",
+      "detail": "Use of hospital services is a documented collection domain.",
+      "source_key": "standards",
+      "locator": null
+    },
+    {
+      "registry": "isar",
+      "key": "control",
+      "domain": "Therapy and longitudinal outcomes",
+      "label": "Asthma control and exacerbations",
+      "detail": "Asthma control, exacerbation rates and lung function are key outcome domains.",
+      "source_key": "progress",
+      "locator": "Supplementary Table S1"
+    },
+    {
+      "registry": "isar",
+      "key": "medications",
+      "domain": "Therapy and longitudinal outcomes",
+      "label": "Medication and steroid exposure",
+      "detail": "Background therapy and long-term oral corticosteroid use.",
+      "source_key": "progress",
+      "locator": "Supplementary Table S1"
+    }
   ]
 }

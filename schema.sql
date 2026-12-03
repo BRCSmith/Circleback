@@ -41,6 +41,46 @@ CREATE TABLE IF NOT EXISTS registry_topics (
     PRIMARY KEY (registry, topic)
 );
 
+CREATE TABLE IF NOT EXISTS registry_documents (
+    registry text NOT NULL REFERENCES registries,
+    key text NOT NULL,
+    title text NOT NULL,
+    kind text NOT NULL CHECK (kind IN ('article', 'annual_report', 'data_dictionary', 'funding', 'registry_overview', 'publication_index')),
+    publication_year smallint,
+    doi text,
+    source_url text NOT NULL,
+    summary text NOT NULL,
+    PRIMARY KEY (registry, key)
+);
+
+CREATE TABLE IF NOT EXISTS registry_metrics (
+    registry text NOT NULL,
+    key text NOT NULL,
+    kind text NOT NULL CHECK (kind IN ('enrolment', 'coverage', 'data_collection', 'outcomes', 'budget', 'funding')),
+    label text NOT NULL,
+    value numeric NOT NULL CHECK (value >= 0),
+    unit text NOT NULL,
+    qualifier text NOT NULL DEFAULT 'exact' CHECK (qualifier IN ('exact', 'about', 'more_than', 'less_than', 'up_to')),
+    reporting_period text NOT NULL,
+    detail text NOT NULL,
+    source_key text NOT NULL,
+    locator text,
+    PRIMARY KEY (registry, key),
+    FOREIGN KEY (registry, source_key) REFERENCES registry_documents (registry, key)
+);
+
+CREATE TABLE IF NOT EXISTS registry_datapoints (
+    registry text NOT NULL,
+    key text NOT NULL,
+    domain text NOT NULL,
+    label text NOT NULL,
+    detail text NOT NULL,
+    source_key text NOT NULL,
+    locator text,
+    PRIMARY KEY (registry, key),
+    FOREIGN KEY (registry, source_key) REFERENCES registry_documents (registry, key)
+);
+
 CREATE TABLE IF NOT EXISTS trials (
     nct_id text PRIMARY KEY CHECK (nct_id ~ '^NCT[0-9]{8}$'),
     title text NOT NULL,

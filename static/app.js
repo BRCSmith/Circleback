@@ -86,11 +86,16 @@ function trialsPath(nct, tab = "overview") {
   return `#trials/${nct}${tab === "overview" ? "" : "/" + tab}`;
 }
 
+function registryPath(slug) {
+  return `#registries/${encodeURIComponent(slug)}`;
+}
+
 function route() {
-  const [area, trial, tab] = location.hash.slice(1).split("/");
+  const [area, record, tab] = location.hash.slice(1).split("/");
   return {
     area: area === "registries" ? "registries" : "trials",
-    trial: /^NCT\d{8}$/.test(trial) ? trial : null,
+    trial: /^NCT\d{8}$/.test(record) ? record : null,
+    registry: area === "registries" && /^[a-z0-9-]+$/.test(record) ? record : null,
     tab: Object.hasOwn(tabNames, tab) ? tab : "overview",
   };
 }
@@ -251,10 +256,18 @@ function registryCard(registry) {
   const topics = catalog.topics.filter((topic) => registry.topics.includes(topic.slug));
   return `<article class="registry-card"><div class="paper-meta">${chip(label(registry.kind), registry.kind === "quality_registry" ? "sage" : "")}
     <span>${escape(registry.geography)}</span></div>
-    <h3>${escape(registry.name)}</h3><p>${escape(registry.description)}</p>
+    ${registryTitle(registry)}<p>${escape(registry.description)}</p>
     <div class="topic-chips">${topics.map((topic) => sourceLink(topic.chapter_url, `ICD-11 ${topic.chapter} · ${topic.name}`)).join("")}</div>
     <div class="link-row">${sourceLink(registry.source_url, "Registry")}${sourceLink(registry.data_url, registry.data_label)}
       ${registry.catalog_url !== registry.source_url ? sourceLink(registry.catalog_url, "Directory source") : ""}</div></article>`;
+}
+
+function registryTitle(registry) {
+  const name = escape(registry.name);
+  const entry = catalog.registries.find((item) => item.slug === registry.slug);
+  return `<h3>${entry?.kind === "quality_registry"
+    ? `<a class="registry-title" href="${registryPath(entry.slug)}">${name}</a>`
+    : name}</h3>`;
 }
 
 function casesAndFollowUp(detail) {
@@ -269,7 +282,7 @@ function casesAndFollowUp(detail) {
         '<p class="empty">No disease-level publications are catalogued for the mapped conditions.</p>'}</section>
     ${detail.registry_links.length ? `<section class="section">${heading("Registries linked to this trial")}
       <div class="paper-grid">${detail.registry_links.map((registry) => `<article class="registry-card">
-        <div class="paper-meta">${chip(label(registry.relation), "sage")}</div><h3>${escape(registry.name)}</h3>
+        <div class="paper-meta">${chip(label(registry.relation), "sage")}</div>${registryTitle(registry)}
         <p>${escape(registry.note)}</p><div class="link-row">${sourceLink(registry.source_url, "Evidence source")}</div>
       </article>`).join("")}</div></section>` : ""}
     <section class="section">${heading("Clinical quality registries for this condition")}
@@ -318,10 +331,88 @@ function renderDirectory() {
       '<p class="empty">No registries match these filters.</p>'}</div>`;
 }
 
+const documentKinds = {
+  article: "Research article",
+  annual_report: "Annual report",
+  data_dictionary: "Data dictionary",
+  funding: "Funding disclosure",
+  registry_overview: "Registry documentation",
+  publication_index: "Publication index",
+};
+const metricQualifiers = {about: "About ", more_than: "More than ", less_than: "Under ", up_to: "Up to "};
+const metricNumber = new Intl.NumberFormat("en-AU", {maximumFractionDigits: 6});
+
+function metricValue(metric) {
+  const amount = metricNumber.format(metric.value);
+  const qualifier = metricQualifiers[metric.qualifier] || "";
+  if (metric.kind === "budget" || metric.kind === "funding") {
+    return `${qualifier}${metric.unit} ${amount}`;
+  }
+  return `${qualifier}${amount}${metric.unit === "%" ? "%" : " " + metric.unit}`;
+}
+
+function registrySource(record) {
+  return sourceLink(record.source_url, [record.source_title, record.locator].filter(Boolean).join(" · "));
+}
+
+function registryMetricGrid(metrics) {
+  return `<dl class="registry-metrics">${metrics.map((metric) => `<div class="registry-card">
+    <dt>${escape(metric.label)}</dt><dd class="metric-value">${escape(metricValue(metric))}</dd>
+    <dd class="metric-period">${escape(metric.reporting_period)}</dd>
+    <dd class="metric-detail">${escape(metric.detail)}</dd>
+    <dd class="link-row">${registrySource(metric)}</dd>
+  </div>`).join("")}</dl>`;
+}
+
+function registryDocument(document) {
+  return `<article class="registry-card">
+    <div class="paper-meta">${chip(documentKinds[document.kind])}
+      ${document.publication_year ? `<span>${escape(document.publication_year)}</span>` : ""}</div>
+    <h3>${escape(document.title)}</h3><p>${escape(document.summary)}</p>
+    <div class="link-row">${sourceLink(document.source_url, "Open source")}
+      ${document.doi ? sourceLink(doiUrl(document.doi), "DOI " + document.doi) : ""}</div>
+  </article>`;
+}
+
+function renderRegistryDetail({registry, documents, metrics, datapoints}) {
+  const topics = catalog.topics.filter((topic) => registry.topics.includes(topic.slug));
+  const financial = metrics.filter((metric) => ["budget", "funding"].includes(metric.kind));
+  const publishedMetrics = metrics.filter((metric) => !financial.includes(metric));
+  const disclosures = documents.filter((document) => document.kind === "funding");
+  const publications = documents.filter((document) => document.kind !== "funding");
+  const domains = Map.groupBy(datapoints, (item) => item.domain);
+  main.innerHTML = `<div class="workspace directory registry-profile">
+    <div class="breadcrumb"><a href="#registries">Registry directory</a><span aria-hidden="true">/</span><span>${escape(registry.name)}</span></div>
+    <div class="hero"><div class="hero-meta">${chip(label(registry.kind), "sage")}<span class="muted">${escape(registry.geography)}</span></div>
+      <h1>${escape(registry.name)}</h1><p class="trial-subtitle">${escape(registry.description)}</p>
+      <div class="topic-chips">${topics.map((topic) => sourceLink(topic.chapter_url, `ICD-11 ${topic.chapter} · ${topic.name}`)).join("")}</div>
+      <div class="link-row">${sourceLink(registry.source_url, "Registry website")}${sourceLink(registry.data_url, registry.data_label)}</div>
+    </div>
+    <section class="section">${heading("Enrolment and published metrics")}
+      ${publishedMetrics.length ? registryMetricGrid(publishedMetrics) : '<p class="empty">No published figures are catalogued for this registry.</p>'}
+    </section>
+    <section class="section">${heading("Budget and funding")}
+      ${financial.some((metric) => metric.kind === "budget") ? "" : '<p class="empty">The reviewed sources did not identify a registry operating budget.</p>'}
+      ${financial.length ? registryMetricGrid(financial) : ""}
+      ${disclosures.length ? `<div class="paper-grid">${disclosures.map(registryDocument).join("")}</div>` : ""}
+    </section>
+    <section class="section">${heading("Data collected", "Selected fields documented in registry forms, data dictionaries or study protocols.")}
+      ${domains.size ? `<div class="paper-grid">${[...domains].map(([domain, items]) => `<article class="registry-card registry-fields">
+        <h3>${escape(domain)}</h3>
+        <dl>${items.map((item) => `<div><dt>${escape(item.label)}</dt><dd>${escape(item.detail)}</dd>
+          <dd>${registrySource(item)}</dd></div>`).join("")}</dl>
+      </article>`).join("")}</div>` : '<p class="empty">No data collection fields are catalogued for this registry.</p>'}
+    </section>
+    <section class="section">${heading("Publications and documentation")}
+      ${publications.length ? `<div class="paper-grid">${publications.map(registryDocument).join("")}</div>` :
+        '<p class="empty">No publications are catalogued for this registry.</p>'}
+    </section></div>`;
+}
+
 async function draw() {
   const generation = ++requestNumber;
   if (!catalog) return;
-  const {area, trial, tab} = route();
+  const {area, trial, tab, registry} = route();
   const selected = trial || defaultTrial()?.nct_id;
   for (const name of ["trials", "registry"]) {
     const node = document.querySelector(`#${name}-nav`);
@@ -333,7 +424,16 @@ async function draw() {
   main.setAttribute("aria-busy", "true");
   try {
     if (area === "registries") {
-      renderDirectory();
+      if (registry) {
+        const detail = await request(`/api/registries/${encodeURIComponent(registry)}`);
+        if (generation === requestNumber) {
+          renderRegistryDetail(detail);
+          main.focus({preventScroll: true});
+          window.scrollTo(0, 0);
+        }
+      } else {
+        renderDirectory();
+      }
       return;
     }
     renderSidebar(selected);
@@ -389,7 +489,7 @@ search.addEventListener("input", () => {
 document.querySelector("#registry-nav").addEventListener("click", () => {
   directoryChapter = "";
   directoryKind = "";
-  if (route().area === "registries") renderDirectory();
+  if (route().area === "registries" && !route().registry) renderDirectory();
 });
 
 main.addEventListener("click", (event) => {

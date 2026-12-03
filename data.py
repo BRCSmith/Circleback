@@ -40,6 +40,9 @@ def load_catalog(db, curated):
         ("chapters", ("release", "chapter")), ("topics", ("slug",)),
         ("topic_aliases", ("alias", "topic")), ("registries", ("slug",)),
         ("registry_topics", ("registry", "topic")),
+        ("registry_documents", ("registry", "key")),
+        ("registry_metrics", ("registry", "key")),
+        ("registry_datapoints", ("registry", "key")),
     ):
         for row in curated.get(table, []):
             upsert(db, table, row, keys)
@@ -203,6 +206,34 @@ def catalog():
             FROM registries r ORDER BY r.kind, r.name
         """).fetchall()
     return dict(trials=trials, topics=topics, registries=registries)
+
+
+def registry_detail(slug):
+    with connect() as db:
+        registry = db.execute("""
+            SELECT r.*, ARRAY(SELECT topic FROM registry_topics rt WHERE rt.registry = r.slug ORDER BY topic) AS topics
+            FROM registries r
+            WHERE r.slug = %s AND r.kind = 'quality_registry'
+        """, (slug,)).fetchone()
+        if not registry:
+            return None
+        documents = db.execute("""
+            SELECT key, title, kind, publication_year, doi, source_url, summary
+            FROM registry_documents WHERE registry = %s
+            ORDER BY publication_year DESC NULLS LAST, title
+        """, (slug,)).fetchall()
+        metrics = db.execute("""
+            SELECT m.kind, m.label, m.value::text AS value, m.unit, m.qualifier, m.reporting_period,
+                   m.detail, m.locator, d.source_url, d.title AS source_title
+            FROM registry_metrics m JOIN registry_documents d ON (m.registry, m.source_key) = (d.registry, d.key)
+            WHERE m.registry = %s ORDER BY (m.kind <> 'enrolment'), m.kind, m.key
+        """, (slug,)).fetchall()
+        datapoints = db.execute("""
+            SELECT p.domain, p.label, p.detail, p.locator, d.source_url, d.title AS source_title
+            FROM registry_datapoints p JOIN registry_documents d ON (p.registry, p.source_key) = (d.registry, d.key)
+            WHERE p.registry = %s ORDER BY p.domain, p.label
+        """, (slug,)).fetchall()
+    return dict(registry=registry, documents=documents, metrics=metrics, datapoints=datapoints)
 
 
 def trial_detail(nct_id):
