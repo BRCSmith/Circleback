@@ -1,0 +1,445 @@
+{
+  "chapters": [
+    {
+      "release": "2026-01",
+      "chapter": "02",
+      "title": "Neoplasms",
+      "source_url": "https://icd.who.int/browse/2026-01/mms/en"
+    },
+    {
+      "release": "2026-01",
+      "chapter": "11",
+      "title": "Diseases of the circulatory system",
+      "source_url": "https://icd.who.int/browse/2026-01/mms/en"
+    },
+    {
+      "release": "2026-01",
+      "chapter": "12",
+      "title": "Diseases of the respiratory system",
+      "source_url": "https://icd.who.int/browse/2026-01/mms/en"
+    }
+  ],
+  "topics": [
+    {
+      "slug": "heart-failure",
+      "name": "Heart failure",
+      "release": "2026-01",
+      "chapter": "11",
+      "mapping_url": "https://icd.who.int/browse/2026-01/mms/en"
+    },
+    {
+      "slug": "prostate-cancer",
+      "name": "Prostate cancer",
+      "release": "2026-01",
+      "chapter": "02",
+      "mapping_url": "https://icd.who.int/browse/2026-01/mms/en"
+    },
+    {
+      "slug": "severe-asthma",
+      "name": "Severe asthma",
+      "release": "2026-01",
+      "chapter": "12",
+      "mapping_url": "https://icd.who.int/browse/2026-01/mms/en"
+    }
+  ],
+  "topic_aliases": [
+    {
+      "alias": "heart failure",
+      "topic": "heart-failure"
+    },
+    {
+      "alias": "heart failure, congestive",
+      "topic": "heart-failure"
+    },
+    {
+      "alias": "congestive heart failure",
+      "topic": "heart-failure"
+    },
+    {
+      "alias": "heart failure with preserved ejection fraction",
+      "topic": "heart-failure"
+    },
+    {
+      "alias": "heart failure with preserved ejection fraction (hfpef)",
+      "topic": "heart-failure"
+    },
+    {
+      "alias": "hfpef",
+      "topic": "heart-failure"
+    },
+    {
+      "alias": "hfpef - heart failure with preserved ejection fraction",
+      "topic": "heart-failure"
+    },
+    {
+      "alias": "heart failure with mildly reduced or preserved ejection fraction",
+      "topic": "heart-failure"
+    },
+    {
+      "alias": "prostate cancer",
+      "topic": "prostate-cancer"
+    },
+    {
+      "alias": "prostatic neoplasms",
+      "topic": "prostate-cancer"
+    },
+    {
+      "alias": "prostate carcinoma",
+      "topic": "prostate-cancer"
+    },
+    {
+      "alias": "severe asthma",
+      "topic": "severe-asthma"
+    },
+    {
+      "alias": "severe eosinophilic asthma",
+      "topic": "severe-asthma"
+    },
+    {
+      "alias": "severe allergic asthma",
+      "topic": "severe-asthma"
+    }
+  ],
+  "registries": [
+    {
+      "slug": "clinicaltrials-gov",
+      "name": "ClinicalTrials.gov",
+      "kind": "trial_registry",
+      "geography": "Global",
+      "description": "Public registrations and posted summary results for interventional and observational studies.",
+      "source_url": "https://clinicaltrials.gov/",
+      "catalog_url": "https://www.who.int/tools/clinical-trials-registry-platform/network/data-providers",
+      "data_label": "API documentation",
+      "data_url": "https://clinicaltrials.gov/data-api/api"
+    },
+    {
+      "slug": "anzctr",
+      "name": "Australian New Zealand Clinical Trials Registry",
+      "kind": "trial_registry",
+      "geography": "Australia and New Zealand",
+      "description": "WHO primary registry for interventional and observational studies.",
+      "source_url": "https://www.anzctr.org.au/",
+      "catalog_url": "https://www.who.int/tools/clinical-trials-registry-platform/network/primary-registries",
+      "data_label": "Search and export guidance",
+      "data_url": "https://www.anzctr.org.au/Faq.aspx"
+    },
+    {
+      "slug": "ctis",
+      "name": "Clinical Trials Information System",
+      "kind": "trial_registry",
+      "geography": "EU and EEA",
+      "description": "Public trial portal for medicinal-product studies registered in the EU and EEA.",
+      "source_url": "https://euclinicaltrials.eu/",
+      "catalog_url": "https://www.who.int/tools/clinical-trials-registry-platform/network/primary-registries",
+      "data_label": "Find clinical trials",
+      "data_url": "https://euclinicaltrials.eu/search-for-clinical-trials/"
+    },
+    {
+      "slug": "ictrp",
+      "name": "WHO International Clinical Trials Registry Platform",
+      "kind": "aggregator",
+      "geography": "Global",
+      "description": "Global search portal aggregating records from participating trial registration sources.",
+      "source_url": "https://www.who.int/tools/clinical-trials-registry-platform/the-ictrp-search-portal",
+      "catalog_url": "https://www.who.int/tools/clinical-trials-registry-platform/network/data-providers",
+      "data_label": "Search trial records",
+      "data_url": "https://trialsearch.who.int/"
+    },
+    {
+      "slug": "swedehf",
+      "name": "Swedish Heart Failure Registry (SwedeHF)",
+      "kind": "quality_registry",
+      "geography": "Sweden",
+      "description": "National quality registry with heart failure care and outcomes data.",
+      "source_url": "https://www.ucr.uu.se/rikssvikt-en/quality-registry/about-swedehf",
+      "catalog_url": "https://www.ucr.uu.se/rikssvikt-en/research/general-information-research",
+      "data_label": "Public annual reports",
+      "data_url": "https://www.ucr.uu.se/rikssvikt/om-rikssvikt/arsrapporter"
+    },
+    {
+      "slug": "grasp-hf",
+      "name": "GRASP-HF Heart Failure Registry",
+      "kind": "quality_registry",
+      "geography": "Europe and participating countries",
+      "description": "ESC snapshot study on heart failure care and clinical characteristics.",
+      "source_url": "https://www.escardio.org/data-science/patient-data-research/patient-registries-and-observational-data/heart-failure-snapshot-study/",
+      "catalog_url": "https://www.escardio.org/data-science/patient-data-research/patient-registries-and-observational-data",
+      "data_label": "Study overview and participation",
+      "data_url": "https://www.escardio.org/data-science/patient-data-research/patient-registries-and-observational-data/participate-in-a-registry/"
+    },
+    {
+      "slug": "pcor-anz",
+      "name": "Prostate Cancer Outcomes Registry (PCOR-ANZ)",
+      "kind": "quality_registry",
+      "geography": "Australia and New Zealand",
+      "description": "Clinical quality registry tracking prostate cancer care and outcomes.",
+      "source_url": "https://prostatecancerregistry.org/",
+      "catalog_url": "https://www.safetyandquality.gov.au/data-and-measurement/clinical-quality-registries/australian-register-clinical-registries",
+      "data_label": "Public 2024 annual report",
+      "data_url": "https://prostatecancerregistry.org/pcor_cms/media/reports/MCS-4508_PCOR-ANZ_Annual_Report_2024_DIGI_FA2.pdf"
+    },
+    {
+      "slug": "isar",
+      "name": "International Severe Asthma Registry (ISAR)",
+      "kind": "quality_registry",
+      "geography": "Global",
+      "description": "Collaborative longitudinal registry for adults with severe asthma.",
+      "source_url": "https://www.isar.opcglobal.org/",
+      "catalog_url": "https://pubmed.ncbi.nlm.nih.gov/39915034/",
+      "data_label": "Data coverage and access information",
+      "data_url": "https://www.isar.opcglobal.org/about/registry-data"
+    }
+  ],
+  "registry_topics": [
+    {
+      "registry": "swedehf",
+      "topic": "heart-failure",
+      "source_url": "https://www.ucr.uu.se/rikssvikt-en/quality-registry/about-swedehf"
+    },
+    {
+      "registry": "grasp-hf",
+      "topic": "heart-failure",
+      "source_url": "https://www.escardio.org/data-science/patient-data-research/patient-registries-and-observational-data/heart-failure-snapshot-study/"
+    },
+    {
+      "registry": "pcor-anz",
+      "topic": "prostate-cancer",
+      "source_url": "https://prostatecancerregistry.org/"
+    },
+    {
+      "registry": "isar",
+      "topic": "severe-asthma",
+      "source_url": "https://www.isar.opcglobal.org/"
+    }
+  ],
+  "papers": [
+    {
+      "key": "topcat",
+      "doi": "10.1056/nejmoa1313731",
+      "pmid": "24716680",
+      "title": "Spironolactone for Heart Failure with Preserved Ejection Fraction",
+      "published": "2014",
+      "journal": "NEJM",
+      "metadata_url": "https://pubmed.ncbi.nlm.nih.gov/24716680/"
+    },
+    {
+      "key": "paragon",
+      "doi": "10.1056/nejmoa1908655",
+      "pmid": "31475794",
+      "title": "Angiotensin–Neprilysin Inhibition in Heart Failure with Preserved Ejection Fraction",
+      "published": "2019",
+      "journal": "NEJM",
+      "metadata_url": "https://pubmed.ncbi.nlm.nih.gov/31475794/"
+    },
+    {
+      "key": "paragon-design",
+      "doi": "10.1016/j.jchf.2017.04.013",
+      "pmid": "28662936",
+      "title": "Angiotensin Receptor Neprilysin Inhibition in Heart Failure With Preserved Ejection Fraction: Rationale and Design of the PARAGON-HF Trial",
+      "published": "2017",
+      "journal": "JACC: Heart Failure",
+      "metadata_url": "https://pubmed.ncbi.nlm.nih.gov/28662936/"
+    },
+    {
+      "key": "charm",
+      "doi": "10.1016/s0140-6736(03)14285-7",
+      "pmid": "13678871",
+      "title": "Effects of candesartan in patients with chronic heart failure and preserved left-ventricular ejection fraction: the CHARM-Preserved Trial",
+      "published": "2003",
+      "journal": "The Lancet",
+      "metadata_url": "https://pubmed.ncbi.nlm.nih.gov/13678871/"
+    },
+    {
+      "key": "finearts",
+      "doi": "10.1056/nejmoa2407107",
+      "pmid": "39225278",
+      "title": "Finerenone in Heart Failure with Mildly Reduced or Preserved Ejection Fraction",
+      "published": "2024",
+      "journal": "NEJM",
+      "metadata_url": "https://pubmed.ncbi.nlm.nih.gov/39225278/"
+    },
+    {
+      "key": "finearts-design",
+      "doi": "10.1002/ejhf.3253",
+      "pmid": "38742248",
+      "title": "Finerenone in patients with heart failure with mildly reduced or preserved ejection fraction: Rationale and design of the FINEARTS-HF trial",
+      "published": "2024",
+      "journal": "European Journal of Heart Failure",
+      "metadata_url": "https://pubmed.ncbi.nlm.nih.gov/38742248/"
+    },
+    {
+      "key": "finearts-followup",
+      "doi": "10.1016/j.jacc.2024.09.018",
+      "pmid": null,
+      "title": "Time to Significant Benefit of Finerenone in Patients With Heart Failure",
+      "published": "2024",
+      "journal": "Journal of the American College of Cardiology",
+      "metadata_url": "https://doi.org/10.1016/j.jacc.2024.09.018"
+    },
+    {
+      "key": "finearts-projection",
+      "doi": "10.1001/jamacardio.2024.3782",
+      "pmid": "39332395",
+      "title": "Estimated Long-Term Benefits of Finerenone in Heart Failure",
+      "published": "2024",
+      "journal": "JAMA Cardiology",
+      "metadata_url": "https://pubmed.ncbi.nlm.nih.gov/39332395/"
+    },
+    {
+      "key": "case",
+      "doi": "10.7759/cureus.93445",
+      "pmid": "41170253",
+      "title": "Global Longitudinal Strain Reduction With Apical Sparing in Cushing Syndrome-Related Heart Failure With Preserved Ejection Fraction",
+      "published": "2025",
+      "journal": "Cureus",
+      "metadata_url": "https://pubmed.ncbi.nlm.nih.gov/41170253/"
+    },
+    {
+      "key": "spirrit-design",
+      "doi": "10.1002/ejhf.3453",
+      "pmid": "39282788",
+      "title": "The Spironolactone Initiation Registry Randomized Interventional Trial in Heart Failure with Preserved Ejection Fraction (SPIRRIT-HFpEF): Rationale and design",
+      "published": "2024",
+      "journal": "European Journal of Heart Failure",
+      "metadata_url": "https://pubmed.ncbi.nlm.nih.gov/39282788/"
+    }
+  ],
+  "trial_papers": [
+    {
+      "nct_id": "NCT00094302",
+      "paper": "topcat",
+      "role": "primary_result",
+      "source_url": "https://pubmed.ncbi.nlm.nih.gov/24716680/",
+      "note": "Primary TOPCAT results for spironolactone versus placebo."
+    },
+    {
+      "nct_id": "NCT01920711",
+      "paper": "paragon",
+      "role": "primary_result",
+      "source_url": "https://pubmed.ncbi.nlm.nih.gov/31475794/",
+      "note": "Primary PARAGON-HF results for sacubitril/valsartan versus valsartan."
+    },
+    {
+      "nct_id": "NCT01920711",
+      "paper": "paragon-design",
+      "role": "design",
+      "source_url": "https://www.jacc.org/doi/10.1016/j.jchf.2017.04.013",
+      "note": "Published rationale and design."
+    },
+    {
+      "nct_id": "NCT01920711",
+      "paper": "charm",
+      "role": "rationale",
+      "source_url": "https://www.jacc.org/doi/10.1016/j.jchf.2017.04.013",
+      "note": "The PARAGON-HF design used event rates from CHARM-Preserved to inform its model."
+    },
+    {
+      "nct_id": "NCT04435626",
+      "paper": "topcat",
+      "role": "rationale",
+      "source_url": "https://academic.oup.com/eurjhf/article/26/6/1324/8328700",
+      "note": "The FINEARTS-HF design paper discusses TOPCAT’s primary finding and cites its event rates."
+    },
+    {
+      "nct_id": "NCT04435626",
+      "paper": "paragon",
+      "role": "rationale",
+      "source_url": "https://academic.oup.com/eurjhf/article/26/6/1324/8328700",
+      "note": "The FINEARTS-HF design paper compares assumed event rates with those observed in PARAGON-HF."
+    },
+    {
+      "nct_id": "NCT04435626",
+      "paper": "charm",
+      "role": "rationale",
+      "source_url": "https://academic.oup.com/eurjhf/article/26/6/1324/8328700",
+      "note": "The FINEARTS-HF design paper cites CHARM-Preserved event rates."
+    },
+    {
+      "nct_id": "NCT04435626",
+      "paper": "finearts",
+      "role": "primary_result",
+      "source_url": "https://pubmed.ncbi.nlm.nih.gov/39225278/",
+      "note": "Primary results for finerenone versus placebo, with a median follow-up of 32 months."
+    },
+    {
+      "nct_id": "NCT04435626",
+      "paper": "finearts-design",
+      "role": "design",
+      "source_url": "https://academic.oup.com/eurjhf/article/26/6/1324/8328700",
+      "note": "Rationale, eligibility and endpoint design published in 2024."
+    },
+    {
+      "nct_id": "NCT04435626",
+      "paper": "finearts-followup",
+      "role": "secondary_analysis",
+      "source_url": "https://doi.org/10.1016/j.jacc.2024.09.018",
+      "note": "A prespecified analysis of when statistical significance was first observed within trial follow-up."
+    },
+    {
+      "nct_id": "NCT04435626",
+      "paper": "finearts-projection",
+      "role": "secondary_analysis",
+      "source_url": "https://pubmed.ncbi.nlm.nih.gov/39332395/",
+      "note": "A prespecified analysis that projects long-term outcomes from the randomized trial data."
+    },
+    {
+      "nct_id": "NCT02901184",
+      "paper": "spirrit-design",
+      "role": "design",
+      "source_url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC11659483/",
+      "note": "Study design and use of the Swedish Heart Failure Registry as a trial platform."
+    },
+    {
+      "nct_id": "NCT02901184",
+      "paper": "topcat",
+      "role": "rationale",
+      "source_url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC11659483/",
+      "note": "The SPIRRIT-HFpEF design paper discusses TOPCAT’s primary result and subsequent analyses."
+    }
+  ],
+  "topic_papers": [
+    {
+      "topic": "heart-failure",
+      "paper": "case",
+      "role": "case_report",
+      "source_url": "https://pubmed.ncbi.nlm.nih.gov/41170253/",
+      "note": "A published HFpEF case in the setting of Cushing syndrome. Included by condition."
+    }
+  ],
+  "trial_assessments": [
+    {
+      "nct_id": "NCT00094302",
+      "outcome": "primary_not_met",
+      "finding": "The primary composite did not differ significantly between groups (HR 0.89, 95% CI 0.77–1.04, p=0.14).",
+      "source_url": "https://pubmed.ncbi.nlm.nih.gov/24716680/"
+    },
+    {
+      "nct_id": "NCT01920711",
+      "outcome": "primary_not_met",
+      "finding": "The primary composite did not differ significantly between groups (rate ratio 0.87, 95% CI 0.75–1.01, p=0.06).",
+      "source_url": "https://pubmed.ncbi.nlm.nih.gov/31475794/"
+    },
+    {
+      "nct_id": "NCT04435626",
+      "outcome": "primary_met",
+      "finding": "The primary composite occurred at a lower rate with finerenone (rate ratio 0.84, 95% CI 0.74–0.95, p=0.007).",
+      "source_url": "https://pubmed.ncbi.nlm.nih.gov/39225278/"
+    }
+  ],
+  "trial_registry_links": [
+    {
+      "nct_id": "NCT02901184",
+      "registry": "swedehf",
+      "relation": "trial_platform",
+      "source_url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC11659483/",
+      "note": "The study design describes the Swedish Heart Failure Registry as a trial platform."
+    },
+    {
+      "nct_id": "NCT02901184",
+      "registry": "ctis",
+      "relation": "cross_registration",
+      "source_url": "https://euclinicaltrials.eu/ctis-public/view/2024-517448-79-00?lang=en",
+      "note": "EU trial number 2024-517448-79-00. Consult CTIS for EU recruitment status."
+    }
+  ]
+}

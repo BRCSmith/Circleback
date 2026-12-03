@@ -1,0 +1,18 @@
+services:
+  db:
+    image: postgres:17
+    environment:
+      POSTGRES_USER: circleback
+      POSTGRES_PASSWORD: circleback
+      POSTGRES_DB: circleback
+    ports:
+      - "127.0.0.1:5432:5432"
+    volumes:
+      - circleback-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD", "pg_isready", "-U", "circleback", "-d", "circleback"]
+      interval: 3s
+      timeout: 3s
+      retries: 10
+volumes:
+  circleback-data:

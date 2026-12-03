@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Circleback · Clinical evidence</title>
+  <link rel="stylesheet" href="/style.css">
+  <script src="/app.js" defer></script>
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="#trials" aria-label="Circleback home"><span class="brand-mark" aria-hidden="true"></span>Circleback</a>
+    <nav class="top-nav" aria-label="Main navigation">
+      <a id="trials-nav" href="#trials">Trial explorer</a>
+      <a id="registry-nav" href="#registries">Registry directory</a>
+    </nav>
+  </header>
+  <div class="shell">
+    <aside id="sidebar" class="sidebar" aria-label="Trial catalog">
+      <div class="sidebar-heading">Find a study</div>
+      <form id="search-form" role="search" novalidate>
+        <label class="sr-only" for="search">Trial ID, condition or intervention</label>
+        <div class="search-box"><span class="search-icon" aria-hidden="true"></span><input id="search" type="search" placeholder="NCT ID or condition" autocomplete="off"></div>
+        <button id="import-button" class="button import-button" type="submit">Import from ClinicalTrials.gov</button>
+      </form>
+      <p id="import-status" class="import-status" role="status" hidden></p>
+      <div class="sidebar-divider"></div>
+      <div id="trial-list"></div>
+    </aside>
+    <main id="main" tabindex="-1" aria-busy="true"><p class="state">Loading clinical evidence…</p></main>
+  </div>
+</body>
+</html>

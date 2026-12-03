@@ -1,0 +1,419 @@
+"use strict";
+
+const main = document.querySelector("#main");
+const sidebar = document.querySelector("#sidebar");
+const search = document.querySelector("#search");
+const trialList = document.querySelector("#trial-list");
+const importStatus = document.querySelector("#import-status");
+const importButton = document.querySelector("#import-button");
+let catalog;
+let requestNumber = 0;
+let directoryChapter = "";
+let directoryKind = "";
+let importing = false;
+
+const labels = {
+  primary_met: "Primary endpoint met",
+  primary_not_met: "Primary endpoint not met",
+  mixed: "Mixed primary outcome",
+  inconclusive: "Inconclusive primary outcome",
+  rationale: "Prior research",
+  design: "Study design",
+  primary_result: "Primary results",
+  secondary_analysis: "Secondary analysis",
+  follow_up: "Follow-up study",
+  registry_background: "Registry-listed background",
+  registry_result: "Registry-labeled result",
+  registry_reference: "Registry-listed reference",
+  indexed_mention: "Indexed study mention",
+  case_report: "Published case report",
+  case_follow_up: "Published case follow-up",
+  registry_analysis: "Registry analysis",
+  trial_registry: "Trial registry",
+  quality_registry: "Clinical quality registry",
+  aggregator: "Registry aggregator",
+  trial_platform: "Trial platform",
+  cross_registration: "Cross-registration",
+};
+const tabNames = {
+  overview: "Overview",
+  publications: "Publications",
+  comparisons: "Prior trials",
+  "cases-follow-up": "Cases & follow-up",
+};
+const archived = new Set(["COMPLETED", "TERMINATED", "WITHDRAWN", "SUSPENDED"]);
+const upcoming = new Set(["NOT_YET_RECRUITING", "RECRUITING", "ENROLLING_BY_INVITATION", "ACTIVE_NOT_RECRUITING"]);
+const sourceLabels = {curated: "Reviewed source", registry: "Registry reference", literature_index: "Literature index"};
+
+function escape(value) {
+  return String(value ?? "").replace(/[&<>"']/g, (character) => ({
+    "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;",
+  })[character]);
+}
+
+function words(value) {
+  if (/^PHASE[1-4]$/.test(value)) return "Phase " + value.at(-1);
+  return String(value ?? "").toLowerCase().replaceAll("_", " ").replace(/^./, (c) => c.toUpperCase());
+}
+
+function label(value) {
+  return labels[value] || words(value);
+}
+
+function sourceLink(url, text) {
+  if (!url) return "";
+  try {
+    if (!["https:", "http:"].includes(new URL(url).protocol)) return "";
+  } catch {
+    return "";
+  }
+  return `<a class="source-link" href="${escape(url)}" target="_blank" rel="noopener noreferrer">${escape(text)} <span class="external-arrow" aria-hidden="true"></span></a>`;
+}
+
+function doiUrl(doi) {
+  return doi ? "https://doi.org/" + doi.split("/").map(encodeURIComponent).join("/") : "";
+}
+
+function chip(text, tone = "") {
+  return `<span class="chip ${tone}">${escape(text)}</span>`;
+}
+
+function heading(title, detail = "") {
+  return `<div class="section-heading"><h2>${escape(title)}</h2>${detail ? `<p>${escape(detail)}</p>` : ""}</div>`;
+}
+
+function trialsPath(nct, tab = "overview") {
+  return `#trials/${nct}${tab === "overview" ? "" : "/" + tab}`;
+}
+
+function route() {
+  const [area, trial, tab] = location.hash.slice(1).split("/");
+  return {
+    area: area === "registries" ? "registries" : "trials",
+    trial: /^NCT\d{8}$/.test(trial) ? trial : null,
+    tab: Object.hasOwn(tabNames, tab) ? tab : "overview",
+  };
+}
+
+async function request(path, options) {
+  const response = await fetch(path, options);
+  const body = await response.json();
+  if (!response.ok) throw new Error(body.error || "The request could not be completed.");
+  return body;
+}
+
+function trialName(trial) {
+  return trial.acronym || trial.title;
+}
+
+function defaultTrial() {
+  return catalog.trials.find((trial) => trial.nct_id === "NCT04435626") || catalog.trials[0];
+}
+
+function renderSidebar(selected) {
+  const query = search.value.trim().toLowerCase();
+  const results = catalog.trials.filter((trial) =>
+    [trial.nct_id, trial.title, trial.acronym, ...trial.conditions, ...trial.interventions, ...trial.identifiers]
+      .some((term) => term && term.toLowerCase().includes(query)));
+  const groups = [
+    ["Upcoming & active", results.filter((trial) => upcoming.has(trial.status))],
+    ["Past studies", results.filter((trial) => archived.has(trial.status))],
+    ["Other status", results.filter((trial) => !upcoming.has(trial.status) && !archived.has(trial.status))],
+  ];
+  trialList.innerHTML = groups.filter(([, items]) => items.length).map(([group, items]) => `
+    <section class="sidebar-group"><h2>${group} <span>${items.length}</span></h2>
+      ${items.map((trial) => `<a class="trial-item" ${trial.nct_id === selected ? 'aria-current="page"' : ""}
+        href="${trialsPath(trial.nct_id)}"><span class="trial-name">${escape(trialName(trial))}</span>
+        <span class="trial-item-meta">${escape(trial.nct_id)} <span aria-hidden="true">·</span> ${escape(words(trial.status))}</span></a>`).join("")}
+    </section>`).join("") || '<p class="empty muted">No matching studies in the workspace.</p>';
+}
+
+function currentTopics(trial) {
+  return catalog.topics.filter((topic) => trial.topics.includes(topic.slug));
+}
+
+function facts(trial) {
+  const stage = trial.phases.map(words).join(", ") || words(trial.study_type);
+  const cells = [
+    ["Study design", stage],
+    ["Registry enrollment", trial.enrollment != null ? new Intl.NumberFormat("en-AU").format(trial.enrollment) : "Unspecified"],
+    ["Start date", trial.start_date || "Unspecified"],
+    ["Registry results", trial.has_posted_results ? "Posted" : "No results posted"],
+  ];
+  return `<dl class="facts">${cells.map(([term, value]) =>
+    `<div><dt>${escape(term)}</dt><dd>${escape(value)}</dd></div>`).join("")}</dl>`;
+}
+
+function assessment(trial) {
+  if (!trial.outcome) return "";
+  const tone = trial.outcome === "primary_met" ? "positive" : "attention";
+  return `<div class="assessment ${tone}"><span class="result-symbol" aria-hidden="true">${tone === "positive" ? "✓" : "–"}</span>
+    <div><strong>${escape(label(trial.outcome))}</strong><p>${escape(trial.finding)}</p></div>
+    ${sourceLink(trial.assessment_url, "Primary publication")}</div>`;
+}
+
+function paperCard(paper, extra = []) {
+  return `<article class="paper-card"><div class="paper-meta">${chip(label(paper.role), paper.source_kind === "curated" ? "sage" : "")}
+    <span>${escape([paper.published?.slice(0, 4), paper.journal].filter(Boolean).join(" · "))}</span></div>
+    <h3>${escape(paper.title)}</h3>
+    ${paper.note ? `<p>${escape(paper.note)}</p>` : ""}
+    <div class="link-row">${sourceLink(doiUrl(paper.doi) || paper.metadata_url, paper.doi ? `DOI ${paper.doi}` : "Publication record")}
+      ${sourceLink(paper.source_url, sourceLabels[paper.source_kind] || "Evidence source")}
+      ${extra.map((item) => sourceLink(item.source_url, label(item.role))).join("")}</div></article>`;
+}
+
+function curatedPapers(detail, roles) {
+  return detail.papers.filter((paper) => paper.source_kind === "curated" && roles.includes(paper.role));
+}
+
+function overview(detail) {
+  const {trial, comparisons, cases} = detail;
+  const stages = [
+    ["Prior research", curatedPapers(detail, ["rationale", "design"]), "publications"],
+    ["Trial results", curatedPapers(detail, ["primary_result"]), "publications"],
+    ["Follow-up evidence", curatedPapers(detail, ["follow_up", "secondary_analysis"]), "cases-follow-up"],
+  ];
+  const documented = comparisons.filter((prior) => prior.links.length);
+  const relatedRegistries = catalog.registries.filter((item) => item.topics.some((topic) => trial.topics.includes(topic)));
+  return `
+    ${assessment(trial)}
+    <section class="section">${heading("Evidence lineage", "Reviewed links from background research through results and follow-up.")}
+      <div class="lineage">${stages.map(([title, papers, tab]) =>
+        `<div class="lineage-step"><div class="step-top"><span class="step-marker" aria-hidden="true"></span><h3>${title}</h3></div>
+          <div class="step-body">${papers.length ? papers.slice(0, 2).map((paper) => `
+            <div class="step-paper">${sourceLink(doiUrl(paper.doi) || paper.metadata_url, paper.title)}</div>`).join("") :
+            '<p class="muted">No reviewed links yet.</p>'}</div>
+          <a class="text-action" href="${trialsPath(trial.nct_id, tab)}">${papers.length ? "View evidence" : "Check available records"} <span aria-hidden="true">→</span></a>
+        </div>`).join("")}</div>
+    </section>
+    <section class="section overview-bottom">
+      <article class="summary-card">${heading("Earlier trials", "Compare studies that missed their primary endpoint.")}
+        <div class="summary-stat"><strong>${documented.length}</strong> ${documented.length === 1 ? "trial with documented evidence overlap" : "trials with documented evidence overlap"}</div>
+        <a class="text-action" href="${trialsPath(trial.nct_id, "comparisons")}">Compare prior trials <span aria-hidden="true">→</span></a>
+      </article>
+      <article class="summary-card">${heading("Disease data", "Public evidence and registry coverage for mapped conditions.")}
+        <div class="summary-stat"><strong>${relatedRegistries.length}</strong> ${relatedRegistries.length === 1 ? "registry" : "registries"} <span aria-hidden="true">·</span> <strong>${cases.length}</strong> ${cases.length === 1 ? "publication" : "publications"}</div>
+        <a class="text-action" href="${trialsPath(trial.nct_id, "cases-follow-up")}">Explore disease data <span aria-hidden="true">→</span></a>
+      </article>
+    </section>`;
+}
+
+function publications(detail) {
+  const curated = detail.papers.filter((paper) => paper.source_kind === "curated");
+  const indexed = new Map();
+  for (const paper of detail.papers.filter((item) => item.source_kind !== "curated")) {
+    if (!indexed.has(paper.id)) indexed.set(paper.id, []);
+    const items = indexed.get(paper.id);
+    if (!items.some((item) => item.role === paper.role && item.source_url === paper.source_url)) items.push(paper);
+  }
+  return `<section class="section">${heading("Reviewed publications")}
+    ${curated.length ? `<div class="paper-grid">${curated.map((paper) => paperCard(paper)).join("")}</div>` :
+      '<p class="empty">No publications have been reviewed for this study.</p>'}</section>
+    <section class="section">${heading("Registry and index references", "Source labels are preserved for review. Trial outcomes require their own evidence.")}
+      ${indexed.size ? `<details class="disclosure"><summary>Show ${indexed.size} indexed or registry-linked publications</summary>
+        <div class="paper-grid">${[...indexed.values()].map(([first, ...other]) => paperCard(first, other)).join("")}</div></details>` :
+        '<p class="empty">The available sources returned no indexed or registry-linked publications.</p>'}
+      ${detail.references.length ? `<details class="disclosure"><summary>Show ${detail.references.length} raw registry citations</summary>
+        <ul class="raw-citations">${detail.references.map((ref) => `<li><strong>${escape(words(ref.supplied_role))}</strong> ${escape(ref.citation)}</li>`).join("")}</ul></details>` : ""}
+    </section>`;
+}
+
+function conditionInfo(trial) {
+  return `<dl class="comparison-facts">
+    <div><dt>Registered condition</dt><dd>${escape(trial.conditions.join(", ") || "Unspecified")}</dd></div>
+    <div><dt>Intervention and comparators</dt><dd>${escape(trial.interventions.join(" · ") || "Unspecified")}</dd></div>
+    <div><dt>Primary endpoint</dt><dd>${escape(trial.primary_endpoints.join(" · ") || "Unspecified")}</dd></div>
+  </dl>`;
+}
+
+function comparisons(detail) {
+  const anchor = detail.trial;
+  return `<section class="section">${heading("Prior trials with a missed primary endpoint", "Compare documented citations and design details for earlier studies.")}
+    ${detail.comparisons.length ? detail.comparisons.map((prior) => `
+      <article class="comparison-card">
+        <div class="comparison-header"><a href="${trialsPath(prior.nct_id, "comparisons")}">${escape(trialName(prior))}</a>
+          ${chip(prior.links.length ? "Documented evidence overlap" : "Related condition", prior.links.length ? "sage" : "")}</div>
+        ${assessment(prior)}
+        ${prior.links.length ? `<ul class="overlap">${prior.links.map((link) =>
+          `<li><span>${link.relationship === "shared_background" ? "Shared background paper" : "Prior results cited"}</span>
+            <strong>${escape(link.title)}</strong><div class="link-row">${sourceLink(doiUrl(link.doi), "Paper")}
+            ${sourceLink(link.source_url, "Selected study citation")}${sourceLink(link.prior_source_url, "Earlier study source")}</div></li>`).join("")}</ul>` :
+          '<p class="context-note">The registered conditions map to a shared topic. Citation overlap is unverified.</p>'}
+        <details class="comparison-details"><summary>Compare study designs</summary>
+          <div class="compare-grid"><div><h3>${escape(trialName(anchor))}</h3>${conditionInfo(anchor)}</div>
+          <div><h3>${escape(trialName(prior))}</h3>${conditionInfo(prior)}</div></div>
+        </details>
+      </article>`).join("") : '<p class="empty">No earlier studies with a reviewed primary-endpoint miss overlap the evidence or mapped conditions in this workspace.</p>'}
+  </section>`;
+}
+
+function registryCard(registry) {
+  const topics = catalog.topics.filter((topic) => registry.topics.includes(topic.slug));
+  return `<article class="registry-card"><div class="paper-meta">${chip(label(registry.kind), registry.kind === "quality_registry" ? "sage" : "")}
+    <span>${escape(registry.geography)}</span></div>
+    <h3>${escape(registry.name)}</h3><p>${escape(registry.description)}</p>
+    <div class="topic-chips">${topics.map((topic) => sourceLink(topic.chapter_url, `ICD-11 ${topic.chapter} · ${topic.name}`)).join("")}</div>
+    <div class="link-row">${sourceLink(registry.source_url, "Registry")}${sourceLink(registry.data_url, registry.data_label)}
+      ${registry.catalog_url !== registry.source_url ? sourceLink(registry.catalog_url, "Directory source") : ""}</div></article>`;
+}
+
+function casesAndFollowUp(detail) {
+  const followUp = curatedPapers(detail, ["secondary_analysis", "follow_up"]);
+  const registries = catalog.registries.filter((r) => r.topics.some((topic) => detail.trial.topics.includes(topic)));
+  return `
+    <section class="section">${heading("Trial follow-up and secondary analysis")}
+      ${followUp.length ? `<div class="paper-grid">${followUp.map((paper) => paperCard(paper)).join("")}</div>` :
+        '<p class="empty">No reviewed follow-up or secondary analysis is linked to this trial.</p>'}</section>
+    <section class="section">${heading("Published cases and disease evidence", "Matched by condition. The source explains each publication’s scope.")}
+      ${detail.cases.length ? `<div class="paper-grid">${detail.cases.map((paper) => paperCard(paper)).join("")}</div>` :
+        '<p class="empty">No disease-level publications are catalogued for the mapped conditions.</p>'}</section>
+    ${detail.registry_links.length ? `<section class="section">${heading("Registries linked to this trial")}
+      <div class="paper-grid">${detail.registry_links.map((registry) => `<article class="registry-card">
+        <div class="paper-meta">${chip(label(registry.relation), "sage")}</div><h3>${escape(registry.name)}</h3>
+        <p>${escape(registry.note)}</p><div class="link-row">${sourceLink(registry.source_url, "Evidence source")}</div>
+      </article>`).join("")}</div></section>` : ""}
+    <section class="section">${heading("Clinical quality registries for this condition")}
+      ${registries.length ? `<div class="paper-grid">${registries.map(registryCard).join("")}</div>` :
+        '<p class="empty">No clinical quality registry is mapped to this study’s conditions.</p>'}</section>`;
+}
+
+function renderTrial(detail, activeTab) {
+  const trial = detail.trial;
+  const topics = currentTopics(trial);
+  const view = {overview, publications, comparisons, "cases-follow-up": casesAndFollowUp}[activeTab];
+  main.innerHTML = `<div class="workspace">
+    <div class="breadcrumb"><span>Trial explorer</span><span aria-hidden="true">/</span><span>${escape(trial.nct_id)}</span></div>
+    <div class="hero"><div class="hero-meta">
+      ${chip(words(trial.status), upcoming.has(trial.status) ? "sage" : "")}
+      ${topics.map((topic) => `<a class="topic-tag" href="#registries" data-chapter="${escape(topic.chapter)}">ICD-11 ${escape(topic.chapter)} · ${escape(topic.name)}</a>`).join("")}</div>
+      <h1>${escape(trialName(trial))}</h1>
+      ${trial.acronym ? `<p class="trial-subtitle">${escape(trial.title)}</p>` : ""}
+      <div class="hero-source">${sourceLink(trial.source_url, "ClinicalTrials.gov record")}
+        ${trial.last_posted ? `<span>Registry updated <time datetime="${escape(trial.last_posted)}">${escape(trial.last_posted)}</time></span>` : ""}
+      </div>${facts(trial)}
+    </div>
+    <nav class="tabs" aria-label="Trial evidence">${Object.entries(tabNames).map(([tab, text]) =>
+      `<a href="${trialsPath(trial.nct_id, tab)}" ${tab === activeTab ? 'aria-current="page"' : ""}>${escape(text)}</a>`).join("")}</nav>
+    ${view(detail)}</div>`;
+}
+
+function renderDirectory() {
+  const chapters = [...new Map(catalog.topics.map((topic) => [topic.chapter, topic])).values()];
+  const registries = catalog.registries.filter((registry) =>
+    (!directoryKind || registry.kind === directoryKind) &&
+    (!directoryChapter || chapters.some((chapter) => chapter.chapter === directoryChapter &&
+      catalog.topics.some((topic) => topic.chapter === chapter.chapter && registry.topics.includes(topic.slug)))));
+  main.innerHTML = `<div class="workspace directory">
+    <div class="breadcrumb"><span>Registry directory</span></div>
+    <div class="hero"><h1>Registry directory</h1><p class="trial-subtitle">Trial registration sources and disease-specific clinical quality registries.</p></div>
+    <div class="filters">
+      <label>ICD-11 MMS chapter<select id="chapter-filter"><option value="">All chapters</option>
+        ${chapters.map((chapter) => `<option value="${escape(chapter.chapter)}" ${chapter.chapter === directoryChapter ? "selected" : ""}>${escape(chapter.chapter + " · " + chapter.chapter_title)}</option>`).join("")}</select></label>
+      <label>Registry type<select id="kind-filter"><option value="">All registry types</option>
+        ${["trial_registry", "quality_registry", "aggregator"].map((kind) =>
+          `<option value="${kind}" ${kind === directoryKind ? "selected" : ""}>${escape(label(kind))}</option>`).join("")}</select></label>
+    </div>
+    <p class="muted directory-count">${registries.length} ${registries.length === 1 ? "registry" : "registries"}<span aria-hidden="true"> · </span> ICD-11 MMS ${escape(chapters[0]?.release || "")}</p>
+    ${registries.length ? `<div class="paper-grid registry-grid">${registries.map(registryCard).join("")}</div>` :
+      '<p class="empty">No registries match these filters.</p>'}</div>`;
+}
+
+async function draw() {
+  const generation = ++requestNumber;
+  if (!catalog) return;
+  const {area, trial, tab} = route();
+  const selected = trial || defaultTrial()?.nct_id;
+  for (const name of ["trials", "registry"]) {
+    const node = document.querySelector(`#${name}-nav`);
+    if ((area === "trials") === (name === "trials")) node.setAttribute("aria-current", "page");
+    else node.removeAttribute("aria-current");
+  }
+  sidebar.hidden = area === "registries";
+  document.querySelector(".shell").classList.toggle("full-width", sidebar.hidden);
+  main.setAttribute("aria-busy", "true");
+  try {
+    if (area === "registries") {
+      renderDirectory();
+      return;
+    }
+    renderSidebar(selected);
+    if (!selected) {
+      main.innerHTML = '<p class="state">Enter an NCT identifier to import your first study.</p>';
+      return;
+    }
+    const detail = await request(`/api/trials/${selected}`);
+    if (generation !== requestNumber) return;
+    renderTrial(detail, tab);
+  } catch (error) {
+    if (generation === requestNumber) main.innerHTML = `<p class="state">${escape(error.message)}</p>`;
+  } finally {
+    if (generation === requestNumber) main.setAttribute("aria-busy", "false");
+  }
+}
+
+document.querySelector("#search-form").addEventListener("submit", async (event) => {
+  event.preventDefault();
+  if (importing) return;
+  const nct = search.value.trim().toUpperCase();
+  importStatus.hidden = false;
+  if (!/^NCT\d{8}$/.test(nct)) {
+    importStatus.textContent = "Enter an NCT identifier with eight digits to import.";
+    return;
+  }
+  importing = true;
+  importButton.disabled = true;
+  importStatus.textContent = "Importing " + nct + "…";
+  try {
+    const result = await request("/api/import", {
+      method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify({nct_id: nct}),
+    });
+    catalog = await request("/api/catalog");
+    search.value = "";
+    importStatus.textContent = result.messages.join(" ") || `${result.nct_id} is ready to explore.`;
+    const destination = trialsPath(result.nct_id);
+    if (location.hash === destination) await draw();
+    else location.hash = destination;
+  } catch (error) {
+    importStatus.textContent = error.message;
+  } finally {
+    importing = false;
+    importButton.disabled = false;
+  }
+});
+
+search.addEventListener("input", () => {
+  if (!importing) importStatus.hidden = true;
+  if (catalog) renderSidebar(route().trial || defaultTrial()?.nct_id);
+});
+
+document.querySelector("#registry-nav").addEventListener("click", () => {
+  directoryChapter = "";
+  directoryKind = "";
+  if (route().area === "registries") renderDirectory();
+});
+
+main.addEventListener("click", (event) => {
+  const tag = event.target.closest("[data-chapter]");
+  if (tag) {
+    directoryChapter = tag.dataset.chapter;
+    directoryKind = "";
+  }
+});
+
+main.addEventListener("change", (event) => {
+  const {id, value} = event.target;
+  if (id === "chapter-filter") directoryChapter = value;
+  else if (id === "kind-filter") directoryKind = value;
+  else return;
+  renderDirectory();
+  document.getElementById(id).focus();
+});
+
+window.addEventListener("hashchange", draw);
+request("/api/catalog").then((result) => {
+  catalog = result;
+  return draw();
+}).catch((error) => {
+  main.setAttribute("aria-busy", "false");
+  main.innerHTML = `<p class="state">${escape(error.message)}</p>`;
+});

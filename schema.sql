@@ -1,0 +1,139 @@
+CREATE TABLE IF NOT EXISTS chapters (
+    release text NOT NULL,
+    chapter text NOT NULL,
+    title text NOT NULL,
+    source_url text NOT NULL,
+    PRIMARY KEY (release, chapter)
+);
+
+CREATE TABLE IF NOT EXISTS topics (
+    slug text PRIMARY KEY,
+    name text NOT NULL,
+    release text NOT NULL,
+    chapter text NOT NULL,
+    mapping_url text NOT NULL,
+    FOREIGN KEY (release, chapter) REFERENCES chapters
+);
+
+CREATE TABLE IF NOT EXISTS topic_aliases (
+    alias text NOT NULL,
+    topic text NOT NULL REFERENCES topics,
+    PRIMARY KEY (alias, topic)
+);
+
+CREATE TABLE IF NOT EXISTS registries (
+    slug text PRIMARY KEY,
+    name text NOT NULL,
+    kind text NOT NULL CHECK (kind IN ('trial_registry', 'quality_registry', 'aggregator')),
+    geography text NOT NULL,
+    description text NOT NULL,
+    source_url text NOT NULL,
+    catalog_url text NOT NULL,
+    data_label text,
+    data_url text,
+    CHECK ((data_label IS NULL) = (data_url IS NULL))
+);
+
+CREATE TABLE IF NOT EXISTS registry_topics (
+    registry text NOT NULL REFERENCES registries,
+    topic text NOT NULL REFERENCES topics,
+    source_url text NOT NULL,
+    PRIMARY KEY (registry, topic)
+);
+
+CREATE TABLE IF NOT EXISTS trials (
+    nct_id text PRIMARY KEY CHECK (nct_id ~ '^NCT[0-9]{8}$'),
+    title text NOT NULL,
+    acronym text,
+    status text NOT NULL,
+    study_type text NOT NULL,
+    phases text[] NOT NULL DEFAULT '{}',
+    conditions text[] NOT NULL DEFAULT '{}',
+    interventions text[] NOT NULL DEFAULT '{}',
+    primary_endpoints text[] NOT NULL DEFAULT '{}',
+    enrollment integer,
+    start_date text,
+    first_posted text,
+    completion_date text,
+    last_posted text,
+    has_posted_results boolean NOT NULL DEFAULT false,
+    registry text NOT NULL REFERENCES registries,
+    source_url text NOT NULL
+);
+
+CREATE TABLE IF NOT EXISTS trial_identifiers (
+    nct_id text NOT NULL REFERENCES trials,
+    namespace text NOT NULL,
+    identifier text NOT NULL,
+    PRIMARY KEY (nct_id, namespace, identifier)
+);
+CREATE INDEX IF NOT EXISTS trial_identifier_lookup ON trial_identifiers (identifier);
+
+CREATE TABLE IF NOT EXISTS trial_snapshots (
+    nct_id text NOT NULL REFERENCES trials,
+    payload_sha256 text NOT NULL,
+    fetched_at timestamptz NOT NULL DEFAULT now(),
+    payload jsonb NOT NULL,
+    PRIMARY KEY (nct_id, payload_sha256)
+);
+
+CREATE OR REPLACE VIEW trial_topics AS
+    SELECT DISTINCT t.nct_id, a.topic
+    FROM trials t
+    CROSS JOIN LATERAL unnest(t.conditions) AS c(original_term)
+    JOIN topic_aliases a ON a.alias = lower(regexp_replace(btrim(c.original_term), '[[:space:]]+', ' ', 'g'));
+
+CREATE TABLE IF NOT EXISTS papers (
+    id bigint GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+    doi text UNIQUE CHECK (doi = lower(doi) AND doi ~ '^10\.[0-9]{4,9}/[^[:space:]]+$'),
+    pmid text UNIQUE CHECK (pmid ~ '^[0-9]+$'),
+    title text NOT NULL,
+    published text,
+    journal text,
+    metadata_url text NOT NULL,
+    CHECK (doi IS NOT NULL OR pmid IS NOT NULL)
+);
+
+CREATE TABLE IF NOT EXISTS trial_papers (
+    nct_id text NOT NULL REFERENCES trials,
+    paper_id bigint NOT NULL REFERENCES papers,
+    role text NOT NULL CHECK (role IN ('rationale', 'design', 'primary_result', 'secondary_analysis',
+        'follow_up', 'registry_background', 'registry_result', 'registry_reference', 'indexed_mention')),
+    source_kind text NOT NULL CHECK (source_kind IN ('curated', 'registry', 'literature_index')),
+    source_url text NOT NULL,
+    note text,
+    PRIMARY KEY (nct_id, paper_id, role, source_url)
+);
+CREATE INDEX IF NOT EXISTS trial_papers_by_paper ON trial_papers (paper_id, role, nct_id);
+
+CREATE TABLE IF NOT EXISTS trial_reference_text (
+    nct_id text NOT NULL REFERENCES trials,
+    citation text NOT NULL,
+    supplied_role text NOT NULL,
+    PRIMARY KEY (nct_id, citation, supplied_role)
+);
+
+CREATE TABLE IF NOT EXISTS topic_papers (
+    topic text NOT NULL REFERENCES topics,
+    paper_id bigint NOT NULL REFERENCES papers,
+    role text NOT NULL CHECK (role IN ('case_report', 'case_follow_up', 'registry_analysis')),
+    source_url text NOT NULL,
+    note text,
+    PRIMARY KEY (topic, paper_id, role, source_url)
+);
+
+CREATE TABLE IF NOT EXISTS trial_assessments (
+    nct_id text PRIMARY KEY REFERENCES trials,
+    outcome text NOT NULL CHECK (outcome IN ('primary_met', 'primary_not_met', 'mixed', 'inconclusive')),
+    finding text NOT NULL,
+    source_url text NOT NULL
+);
+
+CREATE TABLE IF NOT EXISTS trial_registry_links (
+    nct_id text NOT NULL REFERENCES trials,
+    registry text NOT NULL REFERENCES registries,
+    relation text NOT NULL CHECK (relation IN ('trial_platform', 'cross_registration')),
+    source_url text NOT NULL,
+    note text NOT NULL,
+    PRIMARY KEY (nct_id, registry, relation)
+);
