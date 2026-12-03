@@ -315,7 +315,7 @@
       "doi": "10.1056/nejmoa1313731",
       "pmid": "24716680",
       "title": "Spironolactone for Heart Failure with Preserved Ejection Fraction",
-      "published": "2014",
+      "published": "2014-04-10",
       "journal": "NEJM",
       "metadata_url": "https://pubmed.ncbi.nlm.nih.gov/24716680/"
     },
@@ -324,7 +324,7 @@
       "doi": "10.1056/nejmoa1908655",
       "pmid": "31475794",
       "title": "Angiotensin–Neprilysin Inhibition in Heart Failure with Preserved Ejection Fraction",
-      "published": "2019",
+      "published": "2019-09-01",
       "journal": "NEJM",
       "metadata_url": "https://pubmed.ncbi.nlm.nih.gov/31475794/"
     },
@@ -342,7 +342,7 @@
       "doi": "10.1016/s0140-6736(03)14285-7",
       "pmid": "13678871",
       "title": "Effects of candesartan in patients with chronic heart failure and preserved left-ventricular ejection fraction: the CHARM-Preserved Trial",
-      "published": "2003",
+      "published": "2003-09-06",
       "journal": "The Lancet",
       "metadata_url": "https://pubmed.ncbi.nlm.nih.gov/13678871/"
     },
@@ -351,7 +351,7 @@
       "doi": "10.1056/nejmoa2407107",
       "pmid": "39225278",
       "title": "Finerenone in Heart Failure with Mildly Reduced or Preserved Ejection Fraction",
-      "published": "2024",
+      "published": "2024-09-01",
       "journal": "NEJM",
       "metadata_url": "https://pubmed.ncbi.nlm.nih.gov/39225278/"
     },
@@ -360,16 +360,16 @@
       "doi": "10.1002/ejhf.3253",
       "pmid": "38742248",
       "title": "Finerenone in patients with heart failure with mildly reduced or preserved ejection fraction: Rationale and design of the FINEARTS-HF trial",
-      "published": "2024",
+      "published": "2024-05-14",
       "journal": "European Journal of Heart Failure",
       "metadata_url": "https://pubmed.ncbi.nlm.nih.gov/38742248/"
     },
     {
       "key": "finearts-followup",
       "doi": "10.1016/j.jacc.2024.09.018",
-      "pmid": null,
+      "pmid": "39352338",
       "title": "Time to Significant Benefit of Finerenone in Patients With Heart Failure",
-      "published": "2024",
+      "published": "2024-09-28",
       "journal": "Journal of the American College of Cardiology",
       "metadata_url": "https://doi.org/10.1016/j.jacc.2024.09.018"
     },
@@ -378,7 +378,7 @@
       "doi": "10.1001/jamacardio.2024.3782",
       "pmid": "39332395",
       "title": "Estimated Long-Term Benefits of Finerenone in Heart Failure",
-      "published": "2024",
+      "published": "2024-09-27",
       "journal": "JAMA Cardiology",
       "metadata_url": "https://pubmed.ncbi.nlm.nih.gov/39332395/"
     },
@@ -399,6 +399,15 @@
       "published": "2024",
       "journal": "European Journal of Heart Failure",
       "metadata_url": "https://pubmed.ncbi.nlm.nih.gov/39282788/"
+    },
+    {
+      "key": "rales",
+      "doi": "10.1056/nejm199909023411001",
+      "pmid": "10471456",
+      "title": "The Effect of Spironolactone on Morbidity and Mortality in Patients with Severe Heart Failure",
+      "published": "1999-09-02",
+      "journal": "NEJM",
+      "metadata_url": "https://pubmed.ncbi.nlm.nih.gov/10471456/"
     }
   ],
   "trial_papers": [
@@ -1722,6 +1731,85 @@
       "alias": "unspecified asthma, uncomplicated",
       "release": "2026-01",
       "term_key": "CA23.32"
+    }
+  ],
+  "paper_citations": [
+    {
+      "citing": "finearts-design",
+      "cited": "topcat",
+      "source_url": "https://academic.oup.com/eurjhf/article/26/6/1324/8328700"
+    },
+    {
+      "citing": "finearts-design",
+      "cited": "paragon",
+      "source_url": "https://academic.oup.com/eurjhf/article/26/6/1324/8328700"
+    },
+    {
+      "citing": "finearts-design",
+      "cited": "charm",
+      "source_url": "https://academic.oup.com/eurjhf/article/26/6/1324/8328700"
+    },
+    {
+      "citing": "finearts-design",
+      "cited": "rales",
+      "source_url": "https://academic.oup.com/eurjhf/article/26/6/1324/8328700"
+    },
+    {
+      "citing": "topcat",
+      "cited": "rales",
+      "source_url": "https://api.crossref.org/works/10.1056%2Fnejmoa1313731"
+    },
+    {
+      "citing": "finearts",
+      "cited": "topcat",
+      "source_url": "https://api.crossref.org/works/10.1056%2Fnejmoa2407107"
+    },
+    {
+      "citing": "paragon-design",
+      "cited": "charm",
+      "source_url": "https://www.jacc.org/doi/10.1016/j.jchf.2017.04.013"
+    },
+    {
+      "citing": "finearts-projection",
+      "cited": "finearts",
+      "source_url": "https://jamanetwork.com/journals/jamacardiology/fullarticle/2824342"
+    },
+    {
+      "citing": "finearts-projection",
+      "cited": "finearts-design",
+      "source_url": "https://jamanetwork.com/journals/jamacardiology/fullarticle/2824342"
+    }
+  ],
+  "journal_impact_factors": [
+    {
+      "journal": "The New England Journal of Medicine",
+      "impact_year": 2025,
+      "issns": [
+        "0028-4793",
+        "1533-4406"
+      ],
+      "impact_factor": 84.5,
+      "source_url": "https://www.nejm.org/about-nejm/about-nejm"
+    },
+    {
+      "journal": "European Journal of Heart Failure",
+      "impact_year": 2025,
+      "issns": [
+        "1388-9842",
+        "1879-0844"
+      ],
+      "impact_factor": 10.7,
+      "source_url": "https://academic.oup.com/eurjhf/pages/About"
+    },
+    {
+      "journal": "JAMA Cardiology",
+      "impact_year": 2024,
+      "issns": [
+        "2380-6583",
+        "2380-6591"
+      ],
+      "impact_factor": 14.1,
+      "source_url": "https://jamanetwork.com/journals/jamacardiology/fullarticle/2846694"
     }
   ]
 }

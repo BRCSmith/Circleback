@@ -180,6 +180,32 @@ CREATE TABLE IF NOT EXISTS trial_papers (
 );
 CREATE INDEX IF NOT EXISTS trial_papers_by_paper ON trial_papers (paper_id, role, nct_id);
 
+CREATE TABLE IF NOT EXISTS paper_citations (
+    citing_paper bigint NOT NULL REFERENCES papers,
+    cited_paper bigint NOT NULL REFERENCES papers,
+    source_kind text NOT NULL CHECK (source_kind IN ('curated', 'crossref')),
+    source_url text NOT NULL,
+    PRIMARY KEY (citing_paper, cited_paper, source_kind, source_url),
+    CHECK (citing_paper <> cited_paper)
+);
+
+CREATE TABLE IF NOT EXISTS paper_crossref (
+    paper_id bigint PRIMARY KEY REFERENCES papers,
+    cited_by integer CHECK (cited_by >= 0),
+    reference_count integer CHECK (reference_count >= 0),
+    issns text[] NOT NULL,
+    checked_at timestamptz NOT NULL DEFAULT now()
+);
+
+CREATE TABLE IF NOT EXISTS journal_impact_factors (
+    journal text NOT NULL,
+    impact_year smallint NOT NULL,
+    issns text[] NOT NULL CHECK (cardinality(issns) > 0),
+    impact_factor numeric NOT NULL CHECK (impact_factor >= 0),
+    source_url text NOT NULL,
+    PRIMARY KEY (journal, impact_year)
+);
+
 CREATE TABLE IF NOT EXISTS trial_reference_text (
     nct_id text NOT NULL REFERENCES trials,
     citation text NOT NULL,

@@ -250,3 +250,73 @@ summary { color: var(--green); font-size: 13px; font-weight: 700; }
 .trial-icd dt { margin: 0; }
 .trial-icd dd { display: flex; flex-wrap: wrap; align-items: baseline; gap: 3px 12px; font-size: 13px; }
 .trial-icd dd span { color: var(--muted); font-size: 12px; font-weight: 400; }
+
+.timeline-option {
+  display: inline-flex; align-items: center; gap: 8px; margin: 2px 0 17px;
+  color: var(--muted); font-size: 13px;
+}
+.timeline-option input { accent-color: var(--green); }
+.timeline-layout { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); gap: 20px; align-items: start; }
+.timeline-list { padding: 0; margin: 0; list-style: none; }
+.timeline-event {
+  display: grid; grid-template-columns: 87px 15px minmax(0, 1fr); gap: 8px;
+  position: relative; min-width: 0; padding: 0 0 9px;
+}
+.timeline-event::before {
+  content: ""; position: absolute; left: 102px; top: 0; bottom: 0;
+  width: 1px; background: var(--line);
+}
+.timeline-event:first-child::before { top: 15px; }
+.timeline-event:last-child::before { bottom: auto; height: 15px; }
+.event-date { padding-top: 8px; color: var(--muted); font-size: 12px; font-variant-numeric: tabular-nums; }
+.event-mark {
+  place-self: start center; width: 9px; height: 9px; margin-top: 13px;
+  border: 1px solid #65806c; border-radius: 50%; background: var(--paper); z-index: 1;
+}
+.timeline-event.on-path .event-mark { background: var(--green); border-color: var(--green); }
+.timeline-event.cited-event .event-mark { outline: 1px solid var(--green); outline-offset: 2px; }
+.timeline-event-milestone .event-mark { border-radius: 2px; background: #dbe9dc; }
+.timeline-event-notice .event-mark { background: var(--amber); border-color: var(--amber-ink); border-radius: 1px; transform: rotate(45deg); }
+.timeline-paper, div.timeline-milestone {
+  min-width: 0; border: 1px solid var(--line); border-radius: 7px;
+  background: var(--paper); color: var(--ink); text-align: left; padding: 8px 10px; overflow-wrap: anywhere;
+}
+.timeline-paper:hover { border-color: #9fbaa6; }
+.timeline-paper[aria-pressed="true"] { background: var(--sage); border-color: #9fbaa6; }
+.timeline-paper-title, div.timeline-milestone strong { font-size: 13px; font-weight: 700; display: block; }
+.timeline-badges { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 4px; }
+.timeline-badges .chip { margin: 0; }
+div.timeline-milestone .source-link { font-size: 12px; }
+.timeline-detail {
+  position: sticky; top: 12px; max-height: calc(100dvh - 24px); overflow: auto;
+  background: var(--paper); border: 1px solid var(--line); border-radius: 8px; padding: 14px;
+  overscroll-behavior: contain;
+}
+.timeline-layout > aside { position: sticky; top: 12px; min-width: 0; }
+.timeline-detail h3 { font: 400 23px/1.2 var(--serif); margin: 10px 0 7px; overflow-wrap: anywhere; }
+.timeline-detail h4 { font-size: 13px; margin: 0 0 4px; }
+.evidence-path { padding: 0; margin: 0; list-style: none; display: flex; flex-wrap: wrap; gap: 4px 7px; font-size: 12px; }
+.evidence-path li { max-width: 100%; color: var(--muted); }
+.evidence-path li + li::before { content: "›"; padding-right: 6px; }
+.evidence-path button, .cited-papers button { padding: 0; border: 0; background: none; text-align: left; margin: 0; overflow-wrap: anywhere; }
+.timeline-metrics { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin: 12px 0; padding-top: 10px; border-top: 1px solid var(--line); }
+.timeline-metrics dd { font: 700 20px/1.25 var(--serif); }
+.timeline-metrics small, .timeline-status { color: var(--muted); font-size: 12px; display: block; }
+.timeline-metrics .source-link, .integrity-summary .source-link { font-size: 12px; }
+.integrity-summary, .citation-backlinks { border-top: 1px solid var(--line); padding-top: 10px; margin-top: 10px; }
+.integrity-summary p, .citation-backlinks p { color: var(--muted); font-size: 12px; margin: 0 0 2px; }
+.evidence-link-list, .cited-papers { padding: 0; list-style: none; }
+.evidence-link-list { margin: 8px 0 0; }
+.evidence-link-list li { font-size: 12px; margin: 3px 0; }
+.evidence-link-list li span:not(.external-arrow) { display: block; color: var(--muted); }
+.cited-papers { margin: 5px 0 0; }
+.cited-papers li { padding: 6px 0; border-bottom: 1px solid var(--line); }
+.cited-papers .link-row { font-size: 11px; line-height: 1.5; }
+@media (max-width: 1000px) {
+  .timeline-event { grid-template-columns: 72px 12px minmax(0, 1fr); gap: 5px; }
+  .timeline-event::before { left: 82px; }
+}
+@media (max-width: 800px) {
+  .timeline-layout { grid-template-columns: 1fr; }
+  .timeline-layout > aside, .timeline-detail { position: static; max-height: none; overflow: visible; }
+}

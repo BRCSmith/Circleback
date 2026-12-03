@@ -4,6 +4,7 @@ import hashlib
 import json
 import os
 import re
+from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 import psycopg
@@ -46,6 +47,7 @@ def load_catalog(db, curated):
         ("registry_documents", ("registry", "key")),
         ("registry_metrics", ("registry", "key")),
         ("registry_datapoints", ("registry", "key")),
+        ("journal_impact_factors", ("journal", "impact_year")),
     ):
         for row in curated.get(table, []):
             if table in ("topics", "icd11_terms") and "chapter" in row:
@@ -182,6 +184,11 @@ def curate(path):
         for row in curated.get("trial_papers", []):
             attach_trial(db, row["nct_id"], papers[row["paper"]], row["role"], "curated",
                          row["source_url"], row.get("note"))
+        for row in curated.get("paper_citations", []):
+            upsert(db, "paper_citations", dict(
+                citing_paper=papers[row["citing"]], cited_paper=papers[row["cited"]],
+                source_kind="curated", source_url=row["source_url"],
+            ), ("citing_paper", "cited_paper", "source_kind", "source_url"))
         for entry in curated.get("topic_papers", []):
             row = {key: value for key, value in entry.items() if key != "paper"}
             row["paper_id"] = papers[entry["paper"]]
@@ -266,6 +273,82 @@ def registry_detail(slug):
     return dict(registry=registry, documents=documents, metrics=metrics, datapoints=datapoints)
 
 
+def refresh_crossref(doi):
+    work = sources.crossref_work(doi)
+    publication = sources.crossref_paper(doi, work)
+    if publication["doi"] != doi:
+        raise sources.SourceError("Crossref returned a different DOI")
+    references = sources.crossref_references(work, doi)
+    with connect() as db:
+        lock_writes(db)
+        existing = db.execute("SELECT published FROM papers WHERE doi = %s", (doi,)).fetchone()
+        previous = existing["published"] if existing else None
+        deposited = publication["published"]
+        # Deposits can list a later issue date than an already sourced online date.
+        if previous and (not deposited or previous.startswith(deposited) or
+                         (previous < deposited and not deposited.startswith(previous))):
+            publication["published"] = previous
+        paper_id = put_paper(db, publication, preferred=True)
+        db.execute("DELETE FROM paper_citations WHERE citing_paper = %s AND source_kind = 'crossref'", (paper_id,))
+        for reference in references:
+            cited_id = put_paper(db, reference)
+            upsert(db, "paper_citations", dict(
+                citing_paper=paper_id, cited_paper=cited_id, source_kind="crossref",
+                source_url=sources.crossref_url(doi),
+            ), ("citing_paper", "cited_paper", "source_kind", "source_url"))
+        db.execute("""
+            INSERT INTO paper_crossref (paper_id, cited_by, reference_count, issns)
+            VALUES (%s, %s, %s, %s)
+            ON CONFLICT (paper_id) DO UPDATE SET cited_by = excluded.cited_by,
+                reference_count = excluded.reference_count, issns = excluded.issns, checked_at = now()
+        """, (paper_id, work.get("is-referenced-by-count"), work.get("references-count"), work.get("ISSN", [])))
+
+
+def paper_evidence(paper_id):
+    with connect() as db:
+        initial = db.execute("""
+            SELECT p.doi, p.pmid, c.checked_at > now() - interval '1 day' AS fresh
+            FROM papers p LEFT JOIN paper_crossref c ON c.paper_id = p.id WHERE p.id = %s
+        """, (paper_id,)).fetchone()
+    if not initial:
+        return None
+    doi, pmid = initial["doi"], initial["pmid"]
+    errors = {}
+    with ThreadPoolExecutor(max_workers=2) as workers:
+        watch = workers.submit(sources.retraction_watch, doi, pmid)
+        if doi and not initial["fresh"]:
+            try:
+                refresh_crossref(doi)
+            except sources.SourceError as error:
+                errors["crossref"] = str(error)
+        try:
+            notices = watch.result()
+        except sources.SourceError as error:
+            errors["retraction_watch"] = str(error)
+            notices = {"checked_at": None, "notices": [], "source_url": sources.RETRACTION_WATCH_INFO}
+    with connect() as db:
+        paper = db.execute("SELECT * FROM papers WHERE id = %s", (paper_id,)).fetchone()
+        metrics = db.execute("""
+            SELECT cited_by, reference_count, to_json(checked_at) #>> '{}' AS checked_at
+            FROM paper_crossref WHERE paper_id = %s
+        """, (paper_id,)).fetchone()
+        impact = db.execute("""
+            SELECT j.journal, j.impact_year, j.impact_factor::text AS impact_factor, j.source_url
+            FROM journal_impact_factors j JOIN paper_crossref c ON j.issns && c.issns
+            WHERE c.paper_id = %s ORDER BY j.impact_year DESC, j.journal LIMIT 1
+        """, (paper_id,)).fetchone()
+        citations = db.execute("""
+            SELECT p.*, jsonb_agg(jsonb_build_object('kind', c.source_kind, 'url', c.source_url)
+                                  ORDER BY c.source_kind DESC, c.source_url) AS sources
+            FROM paper_citations c JOIN papers p ON p.id = c.cited_paper
+            WHERE c.citing_paper = %s
+            GROUP BY p.id
+            ORDER BY bool_or(c.source_kind = 'curated') DESC, p.published DESC NULLS LAST, p.title
+        """, (paper_id,)).fetchall()
+    return dict(paper=paper, crossref=metrics, crossref_url=sources.crossref_url(doi) if doi else None,
+                impact=impact, integrity=notices, citations=citations, errors=errors)
+
+
 def trial_detail(nct_id):
     with connect() as db:
         trial = db.execute("""
@@ -274,6 +357,11 @@ def trial_detail(nct_id):
         """, (nct_id,)).fetchone()
         if not trial:
             return None
+        trial["milestone_types"] = db.execute("""
+            SELECT payload #>> '{protocolSection,statusModule,startDateStruct,type}' AS start_date,
+                   payload #>> '{protocolSection,statusModule,completionDateStruct,type}' AS completion_date
+            FROM trial_snapshots WHERE nct_id = %s ORDER BY fetched_at DESC LIMIT 1
+        """, (nct_id,)).fetchone() or {}
         trial["topics"] = [row["topic"] for row in db.execute(
             "SELECT topic FROM trial_topics WHERE nct_id = %s ORDER BY topic", (nct_id,))]
         trial["icd11"] = db.execute("""
@@ -290,6 +378,12 @@ def trial_detail(nct_id):
             JOIN papers p ON p.id = l.paper_id WHERE l.nct_id = %s
             ORDER BY p.published DESC NULLS LAST, p.title, l.role, l.source_url
         """, (nct_id,)).fetchall()
+        paper_ids = list({row["id"] for row in paper_rows})
+        citations = db.execute("""
+            SELECT DISTINCT citing_paper, cited_paper
+            FROM paper_citations
+            WHERE citing_paper = ANY(%s) AND cited_paper = ANY(%s)
+        """, (paper_ids, paper_ids)).fetchall()
         unresolved = db.execute("""
             SELECT citation, supplied_role FROM trial_reference_text WHERE nct_id = %s
             ORDER BY supplied_role, citation
@@ -333,4 +427,5 @@ def trial_detail(nct_id):
             AND t.start_date < anchor.start_date
             ORDER BY (overlap.links IS NULL), t.start_date DESC, t.nct_id
         """, (nct_id,)).fetchall()
-    return dict(trial=trial, papers=paper_rows, references=unresolved, cases=cases, comparisons=comparisons, registry_links=registries)
+    return dict(trial=trial, papers=paper_rows, references=unresolved, cases=cases,
+                comparisons=comparisons, registry_links=registries, citations=citations)

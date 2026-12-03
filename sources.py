@@ -3,9 +3,11 @@
 import csv
 import json
 import re
+from datetime import datetime, timezone
 from functools import lru_cache
 from html import unescape
 from io import BytesIO, TextIOWrapper
+from threading import Lock
 from urllib.error import HTTPError, URLError
 from urllib.parse import quote, unquote, urlencode
 from urllib.request import Request, urlopen
@@ -18,6 +20,9 @@ WHO_RELEASE_FILES = "https://icdcdn.who.int/static/releasefiles"
 NCT = re.compile(r"NCT[0-9]{8}")
 DOI = re.compile(r"10\.[0-9]{4,9}/[^\s]+", re.I)
 CITATION_DOI = re.compile(r"\bdoi:\s*(10\.[0-9]{4,9}/[^\s]+)", re.I)
+RETRACTION_WATCH = "https://gitlab.com/crossref/retraction-watch-data/-/raw/main/retraction_watch.csv"
+RETRACTION_WATCH_INFO = "https://www.crossref.org/documentation/retrieve-metadata/retraction-watch/"
+RETRACTION_LOCK = Lock()
 
 
 class SourceError(Exception):
@@ -109,16 +114,99 @@ def indexed_papers(nct_ids):
     return literature_search(query)
 
 
-def crossref_paper(doi):
-    data = get_json(f"{CROSSREF}/works/{quote(doi, safe='')}", label="Crossref")["message"]
+def crossref_url(doi):
+    return f"{CROSSREF}/works/{quote(doi, safe='')}"
+
+
+def crossref_work(doi):
+    return get_json(crossref_url(doi), label="Crossref", timeout=10)["message"]
+
+
+def crossref_paper(doi, work=None):
+    data = work if work is not None else crossref_work(doi)
+    date = (data.get("published-online") or data.get("published") or {}).get("date-parts", [[]])[0]
     return {
         "doi": normalized_doi(data["DOI"]),
         "pmid": None,
         "title": unescape((data.get("title") or [doi])[0]),
-        "published": "-".join(f"{part:02}" for part in data.get("published", {}).get("date-parts", [[]])[0]) or None,
+        "published": "-".join(f"{part:02}" for part in date) or None,
         "journal": (data.get("container-title") or [None])[0],
         "metadata_url": f"https://doi.org/{quote(doi, safe='/')}",
     }
+
+
+def crossref_references(work, doi):
+    references = {}
+    for entry in work.get("reference", []):
+        cited_doi = normalized_doi(entry.get("DOI"))
+        if not cited_doi or cited_doi == doi or cited_doi in references:
+            continue
+        year = str(entry.get("year", ""))
+        references[cited_doi] = {
+            "doi": cited_doi,
+            "pmid": None,
+            "title": unescape(entry.get("article-title") or cited_doi),
+            "published": year if re.fullmatch(r"[0-9]{4}", year) else None,
+            "journal": entry.get("journal-title"),
+            "metadata_url": f"https://doi.org/{quote(cited_doi, safe='/')}",
+        }
+    return list(references.values())[:250]
+
+
+@lru_cache(maxsize=1)
+def retraction_watch_index(day):
+    by_identifier = {}
+    label = "Retraction Watch"
+    fields = {"Record ID", "OriginalPaperDOI", "OriginalPaperPubMedID", "RetractionDOI",
+              "RetractionPubMedID", "RetractionNature", "RetractionDate"}
+    try:
+        with urlopen(RETRACTION_WATCH, timeout=20) as response, TextIOWrapper(
+            response, encoding="utf-8-sig", newline=""
+        ) as stream:
+            reader = csv.DictReader(stream)
+            if not fields.issubset(reader.fieldnames or []):
+                raise SourceError(label)
+            for row in reader:
+                doi = normalized_doi(row["OriginalPaperDOI"])
+                pmid = (row["OriginalPaperPubMedID"] or "").strip()
+                if not doi and not pmid.isdigit():
+                    continue
+                notice_doi = normalized_doi(row["RetractionDOI"])
+                notice_pmid = (row["RetractionPubMedID"] or "").strip()
+                raw_date = (row["RetractionDate"] or "").split()
+                try:
+                    notice_date = datetime.strptime(raw_date[0], "%m/%d/%Y").date().isoformat() if raw_date else None
+                except ValueError:
+                    notice_date = None
+                if notice_doi and notice_doi != doi:
+                    url = f"https://doi.org/{quote(notice_doi, safe='/')}"
+                elif notice_pmid.isdigit() and notice_pmid != pmid:
+                    url = f"https://pubmed.ncbi.nlm.nih.gov/{notice_pmid}/"
+                else:
+                    url = RETRACTION_WATCH
+                item = {"record_id": row["Record ID"], "kind": row["RetractionNature"] or "Update notice",
+                        "date": notice_date, "source_url": url}
+                if doi:
+                    by_identifier.setdefault(doi, []).append(item)
+                if pmid.isdigit() and pmid != "0":
+                    by_identifier.setdefault(pmid, []).append(item)
+    except HTTPError as error:
+        raise SourceError(label, error.code) from error
+    except (URLError, OSError, UnicodeError, csv.Error) as error:
+        raise SourceError(label) from error
+    if not by_identifier:
+        raise SourceError(label)
+    return by_identifier, datetime.now(timezone.utc).isoformat()
+
+
+def retraction_watch(doi, pmid):
+    if not doi and not pmid:
+        return {"checked_at": None, "notices": [], "source_url": RETRACTION_WATCH_INFO}
+    with RETRACTION_LOCK:
+        entries, checked_at = retraction_watch_index(datetime.now(timezone.utc).date())
+    notices = {item["record_id"]: item for key in (doi, pmid) for item in entries.get(key, [])}
+    return {"checked_at": checked_at, "notices": sorted(notices.values(), key=lambda item: item["date"] or ""),
+            "source_url": RETRACTION_WATCH_INFO}
 
 
 def extract_trial(record):

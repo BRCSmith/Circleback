@@ -14,6 +14,7 @@ let directoryQuery = "";
 let chapterLookup = new Map();
 let chapterLookupPending = true;
 let importing = false;
+let timelineState;
 
 const labels = {
   primary_met: "Primary endpoint met",
@@ -40,6 +41,7 @@ const labels = {
 };
 const tabNames = {
   overview: "Overview",
+  timeline: "Evidence timeline",
   publications: "Publications",
   comparisons: "Prior trials",
   "cases-follow-up": "Cases & follow-up",
@@ -281,6 +283,190 @@ function comparisons(detail) {
   </section>`;
 }
 
+function timelineView(detail) {
+  const papers = new Map();
+  for (const link of detail.papers) {
+    if (!papers.has(link.id)) papers.set(link.id, {...link, links: []});
+    papers.get(link.id).links.push(link);
+  }
+  const review = detail.papers.filter((link) => link.source_kind === "curated");
+  const initial = review.find((link) => link.role === "design") || review[0] || detail.papers[0];
+  timelineState = {
+    trial: detail.trial, papers, citations: detail.citations, evidence: new Map(),
+    path: initial ? [initial.id] : [], includeLeads: !review.length, pending: new Set(),
+  };
+  return `<section class="section" id="evidence-timeline">${heading("Evidence timeline",
+    "Follow a trial’s linked publications and open a paper to trace the work it cites.")}
+    <label class="timeline-option"><input type="checkbox" id="timeline-leads" ${timelineState.includeLeads ? "checked" : ""}>
+      Include registry and index leads</label>
+    <div class="timeline-layout"><div id="timeline-events"></div><aside id="timeline-inspector" aria-label="Selected paper"></aside></div>
+  </section>`;
+}
+
+function timelineDate(value) {
+  return /^\d{4}(?:-\d{2}(?:-\d{2})?)?$/.test(value || "") ? value : "";
+}
+
+function checkedDate(value) {
+  return new Date(value).toLocaleDateString("en-AU", {day: "numeric", month: "short", year: "numeric"});
+}
+
+function timelineEvents(state) {
+  const selected = state.path.at(-1);
+  const connected = new Set((state.evidence.get(selected)?.citations || []).map((paper) => paper.id));
+  for (const edge of state.citations) {
+    if (edge.citing_paper === selected) connected.add(edge.cited_paper);
+  }
+  const {trial} = state;
+  const milestones = [
+    ["first_posted", "Registry record first posted"],
+    ["start_date", "Study start"],
+    ["completion_date", "Study completion"],
+  ].filter(([key]) => timelineDate(trial[key])).map(([key, title]) => ({
+    type: "milestone", date: trial[key], title: title + (trial.milestone_types[key] === "ESTIMATED" ? " (estimated)" : ""),
+  }));
+  const publications = [...state.papers.values()].filter((paper) =>
+    state.includeLeads || state.path.includes(paper.id) || paper.explored ||
+    paper.links.some((link) => link.source_kind === "curated")).map((paper) => ({
+    type: "paper", date: timelineDate(paper.published), paper,
+  }));
+  const notices = publications.flatMap(({paper}) => (state.evidence.get(paper.id)?.integrity.notices || [])
+    .map((notice) => ({type: "notice", date: timelineDate(notice.date), paper, notice})));
+  const events = [...milestones, ...publications, ...notices].sort((a, b) =>
+    (a.date || "9999").localeCompare(b.date || "9999"));
+  if (!events.length) return '<p class="empty">No dated milestones or linked publications are available.</p>';
+  return `<ol class="timeline-list">${events.map((event) => {
+    const date = event.date ? `<time datetime="${escape(event.date)}">${escape(event.date)}</time>` : "<span>Undated</span>";
+    const onPath = state.path.includes(event.paper?.id);
+    let body;
+    if (event.type === "milestone") {
+      body = `<div class="timeline-milestone"><strong>${escape(event.title)}</strong>${sourceLink(trial.source_url, "Trial record")}</div>`;
+    } else if (event.type === "notice") {
+      body = `<div class="timeline-milestone"><strong>${escape(event.notice.kind)} · ${escape(event.paper.title)}</strong>
+        ${sourceLink(event.notice.source_url, "Retraction Watch notice source")}</div>`;
+    } else {
+      const paper = event.paper;
+      const reviewed = paper.links.filter((link) => link.source_kind === "curated");
+      const roles = reviewed.length ? reviewed : paper.links;
+      const badges = [...new Set(roles.map((link) => label(link.role)))].slice(0, 3);
+      if (paper.explored && !badges.length) badges.push("Cited publication");
+      if (connected.has(paper.id)) badges.push("Cited by selected paper");
+      body = `<button type="button" class="timeline-paper" data-timeline-paper="${paper.id}" aria-pressed="${selected === paper.id}">
+        <span class="timeline-paper-title">${escape(paper.title)}</span>
+        ${badges.length ? `<span class="timeline-badges">${badges.map((role) => chip(role)).join("")}</span>` : ""}
+      </button>`;
+    }
+    return `<li class="timeline-event timeline-event-${event.type} ${onPath ? "on-path" : ""} ${connected.has(event.paper?.id) ? "cited-event" : ""}">
+      <div class="event-date">${date}</div><span class="event-mark" aria-hidden="true"></span>${body}</li>`;
+  }).join("")}</ol>`;
+}
+
+function timelineInspector(state) {
+  const paper = state.papers.get(state.path.at(-1));
+  if (!paper) return '<p class="empty">Select a linked publication to inspect its evidence.</p>';
+  const evidence = state.evidence.get(paper.id);
+  const path = state.path.slice(0, -1).map((id, index) => `<li><button type="button" class="text-action"
+    data-trace-index="${index}">${escape(state.papers.get(id).title)}</button></li>`).join("");
+  const reviewedLinks = paper.links.filter((link) => link.source_kind === "curated");
+  const visibleLinks = state.includeLeads || !reviewedLinks.length ? paper.links : reviewedLinks;
+  const trialLinks = visibleLinks.length ? `<ul class="evidence-link-list">${visibleLinks.map((link) =>
+    `<li><strong>${escape(label(link.role))}</strong> · ${sourceLink(link.source_url, sourceLabels[link.source_kind])}
+      ${link.note ? `<span>${escape(link.note)}</span>` : ""}</li>`).join("")}</ul>` : "";
+  const bibliometrics = evidence?.crossref;
+  const impact = evidence?.impact;
+  const integrity = evidence?.integrity;
+  const metrics = evidence ? `
+    <dl class="timeline-metrics">
+      <div><dt>Crossref citations</dt><dd>${escape(bibliometrics?.cited_by?.toLocaleString("en-AU") ?? "Unavailable")}</dd>
+        ${bibliometrics?.checked_at ? `<small>Checked ${escape(checkedDate(bibliometrics.checked_at))}</small>` : ""}
+        ${sourceLink(evidence.crossref_url, "Crossref metadata")}</div>
+      <div><dt>Journal Impact Factor</dt><dd>${impact ? escape(impact.impact_factor + " · " + impact.impact_year) : "Unavailable"}</dd>
+        ${impact ? `<small>${escape(impact.journal)}</small>${sourceLink(impact.source_url, "Publisher disclosure")}` : ""}</div>
+    </dl>
+    <div class="integrity-summary"><h4>Retraction Watch</h4>
+      ${integrity?.checked_at ? `<p>${integrity.notices.length ? `${integrity.notices.length} matched ${integrity.notices.length === 1 ? "notice" : "notices"}`
+        : "No matching notice in the checked snapshot"} · ${escape(checkedDate(integrity.checked_at))}</p>`
+        : "<p>Snapshot unavailable.</p>"}
+      ${integrity?.notices.length ? `<ul class="evidence-link-list">${integrity.notices.map((notice) =>
+        `<li>${sourceLink(notice.source_url, notice.kind)} ${escape(notice.date || "")}
+          <span>Retraction Watch record ${escape(notice.record_id)}</span></li>`).join("")}</ul>` : ""}
+      ${sourceLink(integrity?.source_url, "Retraction Watch data")}</div>
+    ${Object.values(evidence.errors || {}).map((message) => `<p class="timeline-status">${escape(message)}</p>`).join("")}` :
+    state.pending.has(paper.id) ? '<p class="timeline-status">Checking citation and notice sources…</p>' : "";
+  const citations = evidence?.citations || [];
+  return `<article class="timeline-detail">
+    <ol class="evidence-path" aria-label="Evidence path"><li>${escape(state.trial.nct_id)}</li>${path}</ol>
+    <h3>${escape(paper.title)}</h3>
+    <div class="link-row">${sourceLink(doiUrl(paper.doi) || paper.metadata_url, paper.doi ? "DOI " + paper.doi : "Publication record")}</div>
+    ${trialLinks}${metrics}
+    ${evidence ? `<div class="citation-backlinks"><h4>Cited work</h4>
+      ${citations.length ? `<p>${citations.length} linked references${bibliometrics?.reference_count != null
+        ? ` · ${escape(bibliometrics.reference_count)} references reported by Crossref` : ""}</p>
+        <ul class="cited-papers">${citations.map((cited) => `<li>
+          <button type="button" class="text-action" data-cited-paper="${cited.id}">${escape(cited.title)}</button>
+          <div class="link-row">${cited.published ? `<span>${escape(cited.published)}</span>` : ""}
+            ${cited.sources.map((source) => sourceLink(source.url, source.kind === "curated" ? "Reviewed citation" : "Crossref deposit")).join("")}</div>
+        </li>`).join("")}</ul>` : "<p>No linked references available.</p>"}</div>` : ""}
+  </article>`;
+}
+
+function paintTimeline(state) {
+  if (timelineState !== state || route().tab !== "timeline") return;
+  const events = document.querySelector("#timeline-events");
+  const inspector = document.querySelector("#timeline-inspector");
+  if (!events || !inspector) return;
+  const focus = document.activeElement;
+  const attr = ["data-timeline-paper", "data-trace-index", "data-cited-paper"].find((name) => focus.hasAttribute(name));
+  events.innerHTML = timelineEvents(state);
+  inspector.innerHTML = timelineInspector(state);
+  if (attr) document.querySelector(`[${attr}="${CSS.escape(focus.getAttribute(attr))}"]`)?.focus({preventScroll: true});
+}
+
+async function loadTimelinePaper(state) {
+  const id = state.path.at(-1);
+  if (!id || state.evidence.has(id) || state.pending.has(id)) {
+    paintTimeline(state);
+    return;
+  }
+  state.pending.add(id);
+  paintTimeline(state);
+  try {
+    const evidence = await request(`/api/papers/${id}/evidence`);
+    Object.assign(state.papers.get(id), evidence.paper);
+    state.evidence.set(id, evidence);
+  } catch (error) {
+    state.evidence.set(id, {integrity: {notices: []}, citations: [], errors: {request: error.message}});
+  } finally {
+    state.pending.delete(id);
+    paintTimeline(state);
+  }
+}
+
+function timelineClick(event) {
+  if (!timelineState || route().tab !== "timeline") return;
+  const button = event.target.closest("[data-timeline-paper], [data-cited-paper], [data-trace-index]");
+  if (!button) return;
+  const state = timelineState;
+  if (button.hasAttribute("data-timeline-paper")) {
+    const id = Number(button.dataset.timelinePaper);
+    const depth = state.path.indexOf(id);
+    state.path = depth >= 0 ? state.path.slice(0, depth + 1) : [id];
+  } else if (button.hasAttribute("data-trace-index")) {
+    state.path = state.path.slice(0, Number(button.dataset.traceIndex) + 1);
+  } else {
+    const id = Number(button.dataset.citedPaper);
+    const cited = state.evidence.get(state.path.at(-1))?.citations.find((item) => item.id === id);
+    if (!cited) return;
+    if (!state.papers.has(id)) state.papers.set(id, {...cited, links: [], explored: true});
+    const depth = state.path.indexOf(id);
+    state.path = depth >= 0 ? state.path.slice(0, depth + 1) : [...state.path, id];
+  }
+  loadTimelinePaper(state);
+  if (matchMedia("(max-width: 800px)").matches) {
+    document.querySelector("#timeline-inspector")?.scrollIntoView({block: "start"});
+  }
+}
+
 function registryScope(topic) {
   return catalog.icd11.find((term) => term.release === topic.release && term.key === topic.icd11_key);
 }
@@ -344,7 +530,7 @@ function casesAndFollowUp(detail) {
 function renderTrial(detail, activeTab) {
   const trial = detail.trial;
   const topics = currentTopics(trial);
-  const view = {overview, publications, comparisons, "cases-follow-up": casesAndFollowUp}[activeTab];
+  const view = {overview, timeline: timelineView, publications, comparisons, "cases-follow-up": casesAndFollowUp}[activeTab];
   main.innerHTML = `<div class="workspace">
     <div class="breadcrumb"><span>Trial explorer</span><span aria-hidden="true">/</span><span>${escape(trial.nct_id)}</span></div>
     <div class="hero"><div class="hero-meta">
@@ -530,6 +716,7 @@ async function draw() {
     const detail = await request(`/api/trials/${selected}`);
     if (generation !== requestNumber) return;
     renderTrial(detail, tab);
+    if (tab === "timeline") loadTimelinePaper(timelineState);
   } catch (error) {
     if (generation === requestNumber) main.innerHTML = `<p class="state">${escape(error.message)}</p>`;
   } finally {
@@ -590,7 +777,14 @@ main.addEventListener("click", (event) => {
   }
 });
 
+main.addEventListener("click", timelineClick);
+
 main.addEventListener("change", (event) => {
+  if (event.target.id === "timeline-leads") {
+    timelineState.includeLeads = event.target.checked;
+    paintTimeline(timelineState);
+    return;
+  }
   const {id, value} = event.target;
   if (id === "chapter-filter") directoryChapter = value;
   else if (id === "kind-filter") directoryKind = value;

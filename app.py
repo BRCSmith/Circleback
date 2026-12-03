@@ -5,6 +5,7 @@ from concurrent.futures import ThreadPoolExecutor
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 import json
 import logging
+import re
 from urllib.parse import urlsplit
 
 import psycopg
@@ -58,6 +59,11 @@ class Handler(BaseHTTPRequestHandler):
                 slug = path.removeprefix("/api/registries/")
                 detail = data.registry_detail(slug)
                 self.respond(200, detail) if detail else self.respond(404, {"error": "Clinical quality registry not found."})
+                return
+            paper = re.fullmatch(r"/api/papers/([0-9]{1,18})/evidence", path)
+            if paper:
+                detail = data.paper_evidence(int(paper.group(1)))
+                self.respond(200, detail) if detail else self.respond(404, {"error": "Paper not found."})
                 return
             nct_id = path.removeprefix("/api/trials/")
             if path.startswith("/api/trials/") and sources.NCT.fullmatch(nct_id):
