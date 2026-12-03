@@ -39,6 +39,9 @@ def load_catalog(db, curated):
     for table, keys in (
         ("chapters", ("release", "chapter")), ("topics", ("slug",)),
         ("topic_aliases", ("alias", "topic")), ("registries", ("slug",)),
+        ("icd11_terms", ("release", "key")),
+        ("topic_icd11_scopes", ("topic",)),
+        ("condition_icd11", ("alias", "release")),
         ("registry_topics", ("registry", "topic")),
         ("registry_documents", ("registry", "key")),
         ("registry_metrics", ("registry", "key")),
@@ -192,20 +195,27 @@ def catalog():
             SELECT t.nct_id, t.acronym, t.title, t.status, t.study_type, t.phases,
                    t.conditions, t.interventions, a.outcome,
                    ARRAY(SELECT topic FROM trial_topics tt WHERE tt.nct_id = t.nct_id ORDER BY topic) AS topics,
+                   ARRAY(SELECT DISTINCT term_key FROM trial_icd11 icd
+                         WHERE icd.nct_id = t.nct_id ORDER BY term_key) AS icd11_keys,
                    ARRAY(SELECT identifier FROM trial_identifiers i WHERE i.nct_id = t.nct_id) AS identifiers
             FROM trials t LEFT JOIN trial_assessments a USING (nct_id)
             ORDER BY t.start_date DESC NULLS LAST, t.nct_id
         """).fetchall()
         topics = db.execute("""
-            SELECT t.*, c.title AS chapter_title, c.source_url AS chapter_url
+            SELECT t.*, c.title AS chapter_title, c.source_url AS chapter_url, s.term_key AS icd11_key
             FROM topics t JOIN chapters c USING (release, chapter)
+            LEFT JOIN topic_icd11_scopes s ON (s.topic, s.release) = (t.slug, t.release)
             ORDER BY t.chapter, t.name
         """).fetchall()
         registries = db.execute("""
             SELECT r.*, ARRAY(SELECT topic FROM registry_topics rt WHERE rt.registry = r.slug ORDER BY topic) AS topics
             FROM registries r ORDER BY r.kind, r.name
         """).fetchall()
-    return dict(trials=trials, topics=topics, registries=registries)
+        icd11 = db.execute("""
+            SELECT key, code, release, title, chapter, parent_key, source_url
+            FROM icd11_terms ORDER BY release, key
+        """).fetchall()
+    return dict(trials=trials, topics=topics, registries=registries, icd11=icd11)
 
 
 def registry_detail(slug):
@@ -246,6 +256,12 @@ def trial_detail(nct_id):
             return None
         trial["topics"] = [row["topic"] for row in db.execute(
             "SELECT topic FROM trial_topics WHERE nct_id = %s ORDER BY topic", (nct_id,))]
+        trial["icd11"] = db.execute("""
+            SELECT oi.original_term, t.code, t.title, t.release, t.source_url
+            FROM trial_icd11 oi JOIN icd11_terms t ON (oi.release, oi.term_key) = (t.release, t.key)
+            WHERE oi.nct_id = %s AND t.code IS NOT NULL
+            ORDER BY oi.original_term, t.release, t.code
+        """, (nct_id,)).fetchall()
         trial["identifiers"] = db.execute(
             "SELECT namespace, identifier FROM trial_identifiers WHERE nct_id = %s ORDER BY namespace, identifier",
             (nct_id,)).fetchall()

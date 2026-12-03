@@ -10,6 +10,7 @@ let catalog;
 let requestNumber = 0;
 let directoryChapter = "";
 let directoryKind = "";
+let directoryQuery = "";
 let importing = false;
 
 const labels = {
@@ -115,11 +116,37 @@ function defaultTrial() {
   return catalog.trials.find((trial) => trial.nct_id === "NCT04435626") || catalog.trials[0];
 }
 
+function icdQuery(query) {
+  const value = query.trim().toUpperCase().replace(/^ICD-?11\s+/, "");
+  return /^[A-Z0-9][A-Z]\d[A-Z0-9](?:\.[A-Z0-9]+)?$/.test(value) ? value : "";
+}
+
+function icdAncestors(term) {
+  const ancestors = new Set();
+  for (let current = term; current && !ancestors.has(current.key);) {
+    ancestors.add(current.key);
+    current = catalog.icd11.find((item) => item.release === current.release && item.key === current.parent_key);
+  }
+  return ancestors;
+}
+
+function icdSearch(code) {
+  return catalog.icd11.filter((term) => icdAncestors(term).has(code));
+}
+
 function renderSidebar(selected) {
   const query = search.value.trim().toLowerCase();
-  const results = catalog.trials.filter((trial) =>
-    [trial.nct_id, trial.title, trial.acronym, ...trial.conditions, ...trial.interventions, ...trial.identifiers]
-      .some((term) => term && term.toLowerCase().includes(query)));
+  const code = icdQuery(query);
+  const matchingKeys = new Set(code ? icdSearch(code).map((term) => term.key) : []);
+  const results = catalog.trials.filter((trial) => {
+    if (code) return trial.icd11_keys.some((key) => matchingKeys.has(key));
+    const topics = currentTopics(trial).map((topic) => topic.name);
+    const titles = catalog.icd11.filter((term) => trial.icd11_keys.includes(term.key)).map((term) => term.title);
+    return [trial.nct_id, trial.title, trial.acronym, ...trial.conditions, ...trial.interventions,
+      ...trial.identifiers, ...topics, ...titles]
+      .some((term) => term && term.toLowerCase().includes(query));
+  });
+  if (code) results.sort((left, right) => Number(right.icd11_keys.includes(code)) - Number(left.icd11_keys.includes(code)));
   const groups = [
     ["Upcoming & active", results.filter((trial) => upcoming.has(trial.status))],
     ["Past studies", results.filter((trial) => archived.has(trial.status))],
@@ -252,12 +279,24 @@ function comparisons(detail) {
   </section>`;
 }
 
-function registryCard(registry) {
+function registryScope(topic) {
+  return catalog.icd11.find((term) => term.release === topic.release && term.key === topic.icd11_key);
+}
+
+function registryTopicLinks(topics) {
+  return topics.map((topic) => {
+    const scope = registryScope(topic);
+    const disease = scope?.code ? `ICD-11 ${scope.code} · ${topic.name}` : topic.name;
+    return `${sourceLink(scope?.source_url || topic.mapping_url, disease)}${sourceLink(topic.chapter_url, `Chapter ${topic.chapter}`)}`;
+  }).join("");
+}
+
+function registryCard(registry, broaderScope = false) {
   const topics = catalog.topics.filter((topic) => registry.topics.includes(topic.slug));
   return `<article class="registry-card"><div class="paper-meta">${chip(label(registry.kind), registry.kind === "quality_registry" ? "sage" : "")}
-    <span>${escape(registry.geography)}</span></div>
+    <span>${escape(registry.geography)}</span>${broaderScope ? chip("Broader registry scope") : ""}</div>
     ${registryTitle(registry)}<p>${escape(registry.description)}</p>
-    <div class="topic-chips">${topics.map((topic) => sourceLink(topic.chapter_url, `ICD-11 ${topic.chapter} · ${topic.name}`)).join("")}</div>
+    <div class="topic-chips">${registryTopicLinks(topics)}</div>
     <div class="link-row">${sourceLink(registry.source_url, "Registry")}${sourceLink(registry.data_url, registry.data_label)}
       ${registry.catalog_url !== registry.source_url ? sourceLink(registry.catalog_url, "Directory source") : ""}</div></article>`;
 }
@@ -286,7 +325,7 @@ function casesAndFollowUp(detail) {
         <p>${escape(registry.note)}</p><div class="link-row">${sourceLink(registry.source_url, "Evidence source")}</div>
       </article>`).join("")}</div></section>` : ""}
     <section class="section">${heading("Clinical quality registries for this condition")}
-      ${registries.length ? `<div class="paper-grid">${registries.map(registryCard).join("")}</div>` :
+      ${registries.length ? `<div class="paper-grid">${registries.map((registry) => registryCard(registry)).join("")}</div>` :
         '<p class="empty">No clinical quality registry is mapped to this study’s conditions.</p>'}</section>`;
 }
 
@@ -303,32 +342,56 @@ function renderTrial(detail, activeTab) {
       ${trial.acronym ? `<p class="trial-subtitle">${escape(trial.title)}</p>` : ""}
       <div class="hero-source">${sourceLink(trial.source_url, "ClinicalTrials.gov record")}
         ${trial.last_posted ? `<span>Registry updated <time datetime="${escape(trial.last_posted)}">${escape(trial.last_posted)}</time></span>` : ""}
-      </div>${facts(trial)}
+      </div>
+      ${trial.icd11.length ? `<dl class="trial-icd"><dt>Mapped ICD-11 conditions</dt>
+        ${trial.icd11.map((term) => `<dd>${sourceLink(term.source_url, `${term.code} · ${term.title}`)}
+          <span>Registered as ${escape(term.original_term)}</span></dd>`).join("")}</dl>` : ""}
+      ${facts(trial)}
     </div>
     <nav class="tabs" aria-label="Trial evidence">${Object.entries(tabNames).map(([tab, text]) =>
       `<a href="${trialsPath(trial.nct_id, tab)}" ${tab === activeTab ? 'aria-current="page"' : ""}>${escape(text)}</a>`).join("")}</nav>
     ${view(detail)}</div>`;
 }
 
+function registryResults() {
+  const query = directoryQuery.trim().toLowerCase();
+  const code = icdQuery(query);
+  const direct = new Set(code ? icdSearch(code).map((term) => term.key) : []);
+  const parents = new Set(code ? catalog.icd11.filter((term) => term.code === code)
+    .flatMap((term) => [...icdAncestors(term)]) : []);
+  const matches = [];
+  for (const registry of catalog.registries) {
+    if (directoryKind && registry.kind !== directoryKind) continue;
+    const topics = catalog.topics.filter((topic) => registry.topics.includes(topic.slug) &&
+      (!directoryChapter || topic.chapter === directoryChapter));
+    if (directoryChapter && !topics.length) continue;
+    const exactOrNarrower = topics.some((topic) => direct.has(topic.icd11_key));
+    const broader = topics.some((topic) => parents.has(topic.icd11_key));
+    if (code && !exactOrNarrower && !broader) continue;
+    if (!code && query && ![registry.name, ...topics.flatMap((topic) =>
+      [topic.name, registryScope(topic)?.title])].some((text) => text?.toLowerCase().includes(query))) continue;
+    matches.push({registry, broader: broader && !exactOrNarrower});
+  }
+  matches.sort((left, right) => Number(left.broader) - Number(right.broader));
+  return `<p class="muted directory-count" role="status">${matches.length} ${matches.length === 1 ? "registry" : "registries"}</p>
+    ${matches.length ? `<div class="paper-grid registry-grid">${matches.map(({registry, broader}) => registryCard(registry, broader)).join("")}</div>` :
+      '<p class="empty">No registries match these filters.</p>'}`;
+}
+
 function renderDirectory() {
   const chapters = [...new Map(catalog.topics.map((topic) => [topic.chapter, topic])).values()];
-  const registries = catalog.registries.filter((registry) =>
-    (!directoryKind || registry.kind === directoryKind) &&
-    (!directoryChapter || chapters.some((chapter) => chapter.chapter === directoryChapter &&
-      catalog.topics.some((topic) => topic.chapter === chapter.chapter && registry.topics.includes(topic.slug)))));
   main.innerHTML = `<div class="workspace directory">
     <div class="breadcrumb"><span>Registry directory</span></div>
     <div class="hero"><h1>Registry directory</h1><p class="trial-subtitle">Trial registration sources and disease-specific clinical quality registries.</p></div>
     <div class="filters">
+      <label>Disease or ICD-11 code<input id="registry-query" type="search" placeholder="e.g. 2C82 or prostate cancer" value="${escape(directoryQuery)}"></label>
       <label>ICD-11 MMS chapter<select id="chapter-filter"><option value="">All chapters</option>
         ${chapters.map((chapter) => `<option value="${escape(chapter.chapter)}" ${chapter.chapter === directoryChapter ? "selected" : ""}>${escape(chapter.chapter + " · " + chapter.chapter_title)}</option>`).join("")}</select></label>
       <label>Registry type<select id="kind-filter"><option value="">All registry types</option>
         ${["trial_registry", "quality_registry", "aggregator"].map((kind) =>
           `<option value="${kind}" ${kind === directoryKind ? "selected" : ""}>${escape(label(kind))}</option>`).join("")}</select></label>
     </div>
-    <p class="muted directory-count">${registries.length} ${registries.length === 1 ? "registry" : "registries"}<span aria-hidden="true"> · </span> ICD-11 MMS ${escape(chapters[0]?.release || "")}</p>
-    ${registries.length ? `<div class="paper-grid registry-grid">${registries.map(registryCard).join("")}</div>` :
-      '<p class="empty">No registries match these filters.</p>'}</div>`;
+    <div id="registry-results">${registryResults()}</div></div>`;
 }
 
 const documentKinds = {
@@ -385,7 +448,7 @@ function renderRegistryDetail({registry, documents, metrics, datapoints}) {
     <div class="breadcrumb"><a href="#registries">Registry directory</a><span aria-hidden="true">/</span><span>${escape(registry.name)}</span></div>
     <div class="hero"><div class="hero-meta">${chip(label(registry.kind), "sage")}<span class="muted">${escape(registry.geography)}</span></div>
       <h1>${escape(registry.name)}</h1><p class="trial-subtitle">${escape(registry.description)}</p>
-      <div class="topic-chips">${topics.map((topic) => sourceLink(topic.chapter_url, `ICD-11 ${topic.chapter} · ${topic.name}`)).join("")}</div>
+      <div class="topic-chips">${registryTopicLinks(topics)}</div>
       <div class="link-row">${sourceLink(registry.source_url, "Registry website")}${sourceLink(registry.data_url, registry.data_label)}</div>
     </div>
     <section class="section">${heading("Enrolment and published metrics")}
@@ -414,6 +477,10 @@ async function draw() {
   if (!catalog) return;
   const {area, trial, tab, registry} = route();
   const selected = trial || defaultTrial()?.nct_id;
+  if (main.dataset.area !== area) {
+    main.dataset.area = area;
+    main.innerHTML = '<p class="state">Loading clinical evidence…</p>';
+  }
   for (const name of ["trials", "registry"]) {
     const node = document.querySelector(`#${name}-nav`);
     if ((area === "trials") === (name === "trials")) node.setAttribute("aria-current", "page");
@@ -489,6 +556,7 @@ search.addEventListener("input", () => {
 document.querySelector("#registry-nav").addEventListener("click", () => {
   directoryChapter = "";
   directoryKind = "";
+  directoryQuery = "";
   if (route().area === "registries" && !route().registry) renderDirectory();
 });
 
@@ -497,6 +565,7 @@ main.addEventListener("click", (event) => {
   if (tag) {
     directoryChapter = tag.dataset.chapter;
     directoryKind = "";
+    directoryQuery = "";
   }
 });
 
@@ -507,6 +576,12 @@ main.addEventListener("change", (event) => {
   else return;
   renderDirectory();
   document.getElementById(id).focus();
+});
+
+main.addEventListener("input", (event) => {
+  if (event.target.id !== "registry-query") return;
+  directoryQuery = event.target.value;
+  document.querySelector("#registry-results").innerHTML = registryResults();
 });
 
 window.addEventListener("hashchange", draw);

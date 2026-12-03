@@ -21,6 +21,37 @@ CREATE TABLE IF NOT EXISTS topic_aliases (
     PRIMARY KEY (alias, topic)
 );
 
+CREATE TABLE IF NOT EXISTS icd11_terms (
+    release text NOT NULL,
+    key text NOT NULL,
+    code text,
+    title text NOT NULL,
+    chapter text NOT NULL,
+    parent_key text,
+    source_url text NOT NULL,
+    PRIMARY KEY (release, key),
+    UNIQUE (release, code),
+    FOREIGN KEY (release, chapter) REFERENCES chapters,
+    FOREIGN KEY (release, parent_key) REFERENCES icd11_terms,
+    CHECK (code IS NULL OR code = key),
+    CHECK (parent_key IS DISTINCT FROM key)
+);
+
+CREATE TABLE IF NOT EXISTS topic_icd11_scopes (
+    topic text PRIMARY KEY REFERENCES topics,
+    release text NOT NULL,
+    term_key text NOT NULL,
+    FOREIGN KEY (release, term_key) REFERENCES icd11_terms
+);
+
+CREATE TABLE IF NOT EXISTS condition_icd11 (
+    alias text NOT NULL,
+    release text NOT NULL,
+    term_key text NOT NULL,
+    PRIMARY KEY (alias, release),
+    FOREIGN KEY (release, term_key) REFERENCES icd11_terms
+);
+
 CREATE TABLE IF NOT EXISTS registries (
     slug text PRIMARY KEY,
     name text NOT NULL,
@@ -117,11 +148,21 @@ CREATE TABLE IF NOT EXISTS trial_snapshots (
     PRIMARY KEY (nct_id, payload_sha256)
 );
 
-CREATE OR REPLACE VIEW trial_topics AS
-    SELECT DISTINCT t.nct_id, a.topic
+CREATE OR REPLACE VIEW registered_condition_terms AS
+    SELECT t.nct_id, c.original_term,
+           lower(regexp_replace(btrim(c.original_term), '[[:space:]]+', ' ', 'g')) AS alias
     FROM trials t
-    CROSS JOIN LATERAL unnest(t.conditions) AS c(original_term)
-    JOIN topic_aliases a ON a.alias = lower(regexp_replace(btrim(c.original_term), '[[:space:]]+', ' ', 'g'));
+    CROSS JOIN LATERAL unnest(t.conditions) AS c(original_term);
+
+CREATE OR REPLACE VIEW trial_topics AS
+    SELECT DISTINCT c.nct_id, a.topic
+    FROM registered_condition_terms c
+    JOIN topic_aliases a USING (alias);
+
+CREATE OR REPLACE VIEW trial_icd11 AS
+    SELECT DISTINCT c.nct_id, c.original_term, a.release, a.term_key
+    FROM registered_condition_terms c
+    JOIN condition_icd11 a USING (alias);
 
 CREATE TABLE IF NOT EXISTS papers (
     id bigint GENERATED ALWAYS AS IDENTITY PRIMARY KEY,

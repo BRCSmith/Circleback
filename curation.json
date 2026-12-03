@@ -25,21 +25,21 @@
       "name": "Heart failure",
       "release": "2026-01",
       "chapter": "11",
-      "mapping_url": "https://icd.who.int/browse/2026-01/mms/en"
+      "mapping_url": "https://icd.who.int/browse/2026-01/mms/en#1458683894"
     },
     {
       "slug": "prostate-cancer",
       "name": "Prostate cancer",
       "release": "2026-01",
       "chapter": "02",
-      "mapping_url": "https://icd.who.int/browse/2026-01/mms/en"
+      "mapping_url": "https://icd.who.int/browse/2026-01/mms/en#1552457716"
     },
     {
       "slug": "severe-asthma",
       "name": "Severe asthma",
       "release": "2026-01",
       "chapter": "12",
-      "mapping_url": "https://icd.who.int/browse/2026-01/mms/en"
+      "mapping_url": "https://icd.who.int/browse/2026-01/mms/en#1656445230"
     }
   ],
   "topic_aliases": [
@@ -98,6 +98,126 @@
     {
       "alias": "severe allergic asthma",
       "topic": "severe-asthma"
+    },
+    {
+      "alias": "malignant neoplasm of prostate",
+      "topic": "prostate-cancer"
+    },
+    {
+      "alias": "malignant neoplasms of prostate",
+      "topic": "prostate-cancer"
+    },
+    {
+      "alias": "localized prostate cancer",
+      "topic": "prostate-cancer"
+    },
+    {
+      "alias": "metastatic prostate cancer",
+      "topic": "prostate-cancer"
+    },
+    {
+      "alias": "metastatic castration-sensitive prostate cancer",
+      "topic": "prostate-cancer"
+    },
+    {
+      "alias": "metastatic hormone-sensitive prostate cancer",
+      "topic": "prostate-cancer"
+    },
+    {
+      "alias": "metastatic castration-resistant prostate cancer",
+      "topic": "prostate-cancer"
+    },
+    {
+      "alias": "mcrpc",
+      "topic": "prostate-cancer"
+    },
+    {
+      "alias": "adenocarcinoma of prostate",
+      "topic": "prostate-cancer"
+    },
+    {
+      "alias": "prostate adenocarcinoma",
+      "topic": "prostate-cancer"
+    },
+    {
+      "alias": "prostatic adenocarcinoma",
+      "topic": "prostate-cancer"
+    },
+    {
+      "alias": "malignant neoplasms of prostate, unspecified",
+      "topic": "prostate-cancer"
+    },
+    {
+      "alias": "prostate cancer, unspecified",
+      "topic": "prostate-cancer"
+    },
+    {
+      "alias": "heart failure, unspecified",
+      "topic": "heart-failure"
+    },
+    {
+      "alias": "chronic heart failure",
+      "topic": "heart-failure"
+    },
+    {
+      "alias": "left ventricular failure",
+      "topic": "heart-failure"
+    },
+    {
+      "alias": "left ventricular failure with preserved ejection fraction",
+      "topic": "heart-failure"
+    },
+    {
+      "alias": "hfmref",
+      "topic": "heart-failure"
+    },
+    {
+      "alias": "heart failure with mildly reduced ejection fraction",
+      "topic": "heart-failure"
+    },
+    {
+      "alias": "left ventricular failure with mid range ejection fraction",
+      "topic": "heart-failure"
+    },
+    {
+      "alias": "hfref",
+      "topic": "heart-failure"
+    },
+    {
+      "alias": "heart failure with reduced ejection fraction",
+      "topic": "heart-failure"
+    },
+    {
+      "alias": "left ventricular failure with reduced ejection fraction",
+      "topic": "heart-failure"
+    },
+    {
+      "alias": "adenocarcinoma of the prostate",
+      "topic": "prostate-cancer"
+    },
+    {
+      "alias": "other specified malignant neoplasms of prostate",
+      "topic": "prostate-cancer"
+    },
+    {
+      "alias": "high output syndromes",
+      "topic": "heart-failure"
+    },
+    {
+      "alias": "right ventricular failure",
+      "topic": "heart-failure"
+    },
+    {
+      "alias": "biventricular failure",
+      "topic": "heart-failure"
+    },
+    {
+      "alias": "other specified heart failure",
+      "topic": "heart-failure"
+    },
+    {
+      "alias": "left ventricular failure, unspecified",
+      "topic": "heart-failure"
     }
   ],
   "registries": [
@@ -1040,6 +1160,624 @@
       "detail": "Background therapy and long-term oral corticosteroid use.",
       "source_key": "progress",
       "locator": "Supplementary Table S1"
+    }
+  ],
+  "icd11_terms": [
+    {
+      "release": "2026-01",
+      "key": "2C82",
+      "code": "2C82",
+      "title": "Malignant neoplasms of prostate",
+      "chapter": "02",
+      "parent_key": null,
+      "source_url": "https://icd.who.int/browse/2026-01/mms/en#1552457716"
+    },
+    {
+      "release": "2026-01",
+      "key": "2C82.0",
+      "code": "2C82.0",
+      "title": "Adenocarcinoma of prostate",
+      "chapter": "02",
+      "parent_key": "2C82",
+      "source_url": "https://icd.who.int/browse/2026-01/mms/en#1510677183"
+    },
+    {
+      "release": "2026-01",
+      "key": "2C82.Y",
+      "code": "2C82.Y",
+      "title": "Other specified malignant neoplasms of prostate",
+      "chapter": "02",
+      "parent_key": "2C82",
+      "source_url": "https://icd.who.int/browse/2026-01/mms/en#1552457716/other"
+    },
+    {
+      "release": "2026-01",
+      "key": "2C82.Z",
+      "code": "2C82.Z",
+      "title": "Malignant neoplasms of prostate, unspecified",
+      "chapter": "02",
+      "parent_key": "2C82",
+      "source_url": "https://icd.who.int/browse/2026-01/mms/en#1552457716/unspecified"
+    },
+    {
+      "release": "2026-01",
+      "key": "BlockL1-BD1",
+      "code": null,
+      "title": "Heart failure",
+      "chapter": "11",
+      "parent_key": null,
+      "source_url": "https://icd.who.int/browse/2026-01/mms/en#1458683894"
+    },
+    {
+      "release": "2026-01",
+      "key": "BD10",
+      "code": "BD10",
+      "title": "Congestive heart failure",
+      "chapter": "11",
+      "parent_key": "BlockL1-BD1",
+      "source_url": "https://icd.who.int/browse/2026-01/mms/en#2136808878"
+    },
+    {
+      "release": "2026-01",
+      "key": "BD11",
+      "code": "BD11",
+      "title": "Left ventricular failure",
+      "chapter": "11",
+      "parent_key": "BlockL1-BD1",
+      "source_url": "https://icd.who.int/browse/2026-01/mms/en#437702716"
+    },
+    {
+      "release": "2026-01",
+      "key": "BD11.0",
+      "code": "BD11.0",
+      "title": "Left ventricular failure with preserved ejection fraction",
+      "chapter": "11",
+      "parent_key": "BD11",
+      "source_url": "https://icd.who.int/browse/2026-01/mms/en#1428007510"
+    },
+    {
+      "release": "2026-01",
+      "key": "BD11.1",
+      "code": "BD11.1",
+      "title": "Left ventricular failure with mid range ejection fraction",
+      "chapter": "11",
+      "parent_key": "BD11",
+      "source_url": "https://icd.who.int/browse/2026-01/mms/en#572130061"
+    },
+    {
+      "release": "2026-01",
+      "key": "BD11.2",
+      "code": "BD11.2",
+      "title": "Left ventricular failure with reduced ejection fraction",
+      "chapter": "11",
+      "parent_key": "BD11",
+      "source_url": "https://icd.who.int/browse/2026-01/mms/en#1653508908"
+    },
+    {
+      "release": "2026-01",
+      "key": "BD1Z",
+      "code": "BD1Z",
+      "title": "Heart failure, unspecified",
+      "chapter": "11",
+      "parent_key": "BlockL1-BD1",
+      "source_url": "https://icd.who.int/browse/2026-01/mms/en#1458683894/unspecified"
+    },
+    {
+      "release": "2026-01",
+      "key": "CA23",
+      "code": "CA23",
+      "title": "Asthma",
+      "chapter": "12",
+      "parent_key": null,
+      "source_url": "https://icd.who.int/browse/2026-01/mms/en#1656445230"
+    },
+    {
+      "release": "2026-01",
+      "key": "CA23.0",
+      "code": "CA23.0",
+      "title": "Allergic asthma",
+      "chapter": "12",
+      "parent_key": "CA23",
+      "source_url": "https://icd.who.int/browse/2026-01/mms/en#1870104478"
+    },
+    {
+      "release": "2026-01",
+      "key": "BD12",
+      "code": "BD12",
+      "title": "High output syndromes",
+      "chapter": "11",
+      "parent_key": "BlockL1-BD1",
+      "source_url": "https://icd.who.int/browse/2026-01/mms/en#1754821737"
+    },
+    {
+      "release": "2026-01",
+      "key": "BD13",
+      "code": "BD13",
+      "title": "Right ventricular failure",
+      "chapter": "11",
+      "parent_key": "BlockL1-BD1",
+      "source_url": "https://icd.who.int/browse/2026-01/mms/en#1594578199"
+    },
+    {
+      "release": "2026-01",
+      "key": "BD14",
+      "code": "BD14",
+      "title": "Biventricular failure",
+      "chapter": "11",
+      "parent_key": "BlockL1-BD1",
+      "source_url": "https://icd.who.int/browse/2026-01/mms/en#1992125824"
+    },
+    {
+      "release": "2026-01",
+      "key": "BD1Y",
+      "code": "BD1Y",
+      "title": "Other specified heart failure",
+      "chapter": "11",
+      "parent_key": "BlockL1-BD1",
+      "source_url": "https://icd.who.int/browse/2026-01/mms/en#1458683894/other"
+    },
+    {
+      "release": "2026-01",
+      "key": "BD11.Z",
+      "code": "BD11.Z",
+      "title": "Left ventricular failure, unspecified",
+      "chapter": "11",
+      "parent_key": "BD11",
+      "source_url": "https://icd.who.int/browse/2026-01/mms/en#437702716/unspecified"
+    },
+    {
+      "release": "2026-01",
+      "key": "CA23.1",
+      "code": "CA23.1",
+      "title": "Non-allergic asthma",
+      "chapter": "12",
+      "parent_key": "CA23",
+      "source_url": "https://icd.who.int/browse/2026-01/mms/en#1461326813"
+    },
+    {
+      "release": "2026-01",
+      "key": "CA23.2",
+      "code": "CA23.2",
+      "title": "Other specified forms of asthma or bronchospasm",
+      "chapter": "12",
+      "parent_key": "CA23",
+      "source_url": "https://icd.who.int/browse/2026-01/mms/en#347173617"
+    },
+    {
+      "release": "2026-01",
+      "key": "CA23.3",
+      "code": "CA23.3",
+      "title": "Unspecified asthma",
+      "chapter": "12",
+      "parent_key": "CA23",
+      "source_url": "https://icd.who.int/browse/2026-01/mms/en#2138913203"
+    },
+    {
+      "release": "2026-01",
+      "key": "CA23.00",
+      "code": "CA23.00",
+      "title": "Allergic asthma with exacerbation",
+      "chapter": "12",
+      "parent_key": "CA23.0",
+      "source_url": "https://icd.who.int/browse/2026-01/mms/en#474902557"
+    },
+    {
+      "release": "2026-01",
+      "key": "CA23.01",
+      "code": "CA23.01",
+      "title": "Allergic asthma with status asthmaticus",
+      "chapter": "12",
+      "parent_key": "CA23.0",
+      "source_url": "https://icd.who.int/browse/2026-01/mms/en#1600219939"
+    },
+    {
+      "release": "2026-01",
+      "key": "CA23.02",
+      "code": "CA23.02",
+      "title": "Allergic asthma, uncomplicated",
+      "chapter": "12",
+      "parent_key": "CA23.0",
+      "source_url": "https://icd.who.int/browse/2026-01/mms/en#1779929269"
+    },
+    {
+      "release": "2026-01",
+      "key": "CA23.10",
+      "code": "CA23.10",
+      "title": "Non-allergic asthma with exacerbation",
+      "chapter": "12",
+      "parent_key": "CA23.1",
+      "source_url": "https://icd.who.int/browse/2026-01/mms/en#364410074"
+    },
+    {
+      "release": "2026-01",
+      "key": "CA23.11",
+      "code": "CA23.11",
+      "title": "Non-allergic asthma with status asthmaticus",
+      "chapter": "12",
+      "parent_key": "CA23.1",
+      "source_url": "https://icd.who.int/browse/2026-01/mms/en#1596138435"
+    },
+    {
+      "release": "2026-01",
+      "key": "CA23.12",
+      "code": "CA23.12",
+      "title": "Non-allergic asthma, uncomplicated",
+      "chapter": "12",
+      "parent_key": "CA23.1",
+      "source_url": "https://icd.who.int/browse/2026-01/mms/en#438028710"
+    },
+    {
+      "release": "2026-01",
+      "key": "CA23.20",
+      "code": "CA23.20",
+      "title": "Aspirin-induced asthma",
+      "chapter": "12",
+      "parent_key": "CA23.2",
+      "source_url": "https://icd.who.int/browse/2026-01/mms/en#1030818265"
+    },
+    {
+      "release": "2026-01",
+      "key": "CA23.21",
+      "code": "CA23.21",
+      "title": "Exercise-induced bronchospasm",
+      "chapter": "12",
+      "parent_key": "CA23.2",
+      "source_url": "https://icd.who.int/browse/2026-01/mms/en#841017462"
+    },
+    {
+      "release": "2026-01",
+      "key": "CA23.22",
+      "code": "CA23.22",
+      "title": "Cough variant asthma",
+      "chapter": "12",
+      "parent_key": "CA23.2",
+      "source_url": "https://icd.who.int/browse/2026-01/mms/en#1466639844"
+    },
+    {
+      "release": "2026-01",
+      "key": "CA23.30",
+      "code": "CA23.30",
+      "title": "Unspecified asthma with exacerbation",
+      "chapter": "12",
+      "parent_key": "CA23.3",
+      "source_url": "https://icd.who.int/browse/2026-01/mms/en#753457166"
+    },
+    {
+      "release": "2026-01",
+      "key": "CA23.31",
+      "code": "CA23.31",
+      "title": "Unspecified asthma with status asthmaticus",
+      "chapter": "12",
+      "parent_key": "CA23.3",
+      "source_url": "https://icd.who.int/browse/2026-01/mms/en#1480952049"
+    },
+    {
+      "release": "2026-01",
+      "key": "CA23.32",
+      "code": "CA23.32",
+      "title": "Unspecified asthma, uncomplicated",
+      "chapter": "12",
+      "parent_key": "CA23.3",
+      "source_url": "https://icd.who.int/browse/2026-01/mms/en#577724120"
+    }
+  ],
+  "topic_icd11_scopes": [
+    {
+      "topic": "prostate-cancer",
+      "release": "2026-01",
+      "term_key": "2C82"
+    },
+    {
+      "topic": "heart-failure",
+      "release": "2026-01",
+      "term_key": "BlockL1-BD1"
+    },
+    {
+      "topic": "severe-asthma",
+      "release": "2026-01",
+      "term_key": "CA23"
+    }
+  ],
+  "condition_icd11": [
+    {
+      "alias": "prostate cancer",
+      "release": "2026-01",
+      "term_key": "2C82"
+    },
+    {
+      "alias": "prostate carcinoma",
+      "release": "2026-01",
+      "term_key": "2C82"
+    },
+    {
+      "alias": "malignant neoplasm of prostate",
+      "release": "2026-01",
+      "term_key": "2C82"
+    },
+    {
+      "alias": "malignant neoplasms of prostate",
+      "release": "2026-01",
+      "term_key": "2C82"
+    },
+    {
+      "alias": "localized prostate cancer",
+      "release": "2026-01",
+      "term_key": "2C82"
+    },
+    {
+      "alias": "metastatic prostate cancer",
+      "release": "2026-01",
+      "term_key": "2C82"
+    },
+    {
+      "alias": "metastatic castration-sensitive prostate cancer",
+      "release": "2026-01",
+      "term_key": "2C82"
+    },
+    {
+      "alias": "metastatic hormone-sensitive prostate cancer",
+      "release": "2026-01",
+      "term_key": "2C82"
+    },
+    {
+      "alias": "metastatic castration-resistant prostate cancer",
+      "release": "2026-01",
+      "term_key": "2C82"
+    },
+    {
+      "alias": "mcrpc",
+      "release": "2026-01",
+      "term_key": "2C82"
+    },
+    {
+      "alias": "adenocarcinoma of prostate",
+      "release": "2026-01",
+      "term_key": "2C82.0"
+    },
+    {
+      "alias": "prostate adenocarcinoma",
+      "release": "2026-01",
+      "term_key": "2C82.0"
+    },
+    {
+      "alias": "prostatic adenocarcinoma",
+      "release": "2026-01",
+      "term_key": "2C82.0"
+    },
+    {
+      "alias": "malignant neoplasms of prostate, unspecified",
+      "release": "2026-01",
+      "term_key": "2C82.Z"
+    },
+    {
+      "alias": "prostate cancer, unspecified",
+      "release": "2026-01",
+      "term_key": "2C82.Z"
+    },
+    {
+      "alias": "heart failure, congestive",
+      "release": "2026-01",
+      "term_key": "BD10"
+    },
+    {
+      "alias": "congestive heart failure",
+      "release": "2026-01",
+      "term_key": "BD10"
+    },
+    {
+      "alias": "heart failure",
+      "release": "2026-01",
+      "term_key": "BD1Z"
+    },
+    {
+      "alias": "heart failure, unspecified",
+      "release": "2026-01",
+      "term_key": "BD1Z"
+    },
+    {
+      "alias": "chronic heart failure",
+      "release": "2026-01",
+      "term_key": "BD1Z"
+    },
+    {
+      "alias": "heart failure with mildly reduced or preserved ejection fraction",
+      "release": "2026-01",
+      "term_key": "BD11"
+    },
+    {
+      "alias": "left ventricular failure",
+      "release": "2026-01",
+      "term_key": "BD11"
+    },
+    {
+      "alias": "heart failure with preserved ejection fraction",
+      "release": "2026-01",
+      "term_key": "BD11.0"
+    },
+    {
+      "alias": "heart failure with preserved ejection fraction (hfpef)",
+      "release": "2026-01",
+      "term_key": "BD11.0"
+    },
+    {
+      "alias": "hfpef",
+      "release": "2026-01",
+      "term_key": "BD11.0"
+    },
+    {
+      "alias": "hfpef - heart failure with preserved ejection fraction",
+      "release": "2026-01",
+      "term_key": "BD11.0"
+    },
+    {
+      "alias": "left ventricular failure with preserved ejection fraction",
+      "release": "2026-01",
+      "term_key": "BD11.0"
+    },
+    {
+      "alias": "hfmref",
+      "release": "2026-01",
+      "term_key": "BD11.1"
+    },
+    {
+      "alias": "heart failure with mildly reduced ejection fraction",
+      "release": "2026-01",
+      "term_key": "BD11.1"
+    },
+    {
+      "alias": "left ventricular failure with mid range ejection fraction",
+      "release": "2026-01",
+      "term_key": "BD11.1"
+    },
+    {
+      "alias": "hfref",
+      "release": "2026-01",
+      "term_key": "BD11.2"
+    },
+    {
+      "alias": "heart failure with reduced ejection fraction",
+      "release": "2026-01",
+      "term_key": "BD11.2"
+    },
+    {
+      "alias": "left ventricular failure with reduced ejection fraction",
+      "release": "2026-01",
+      "term_key": "BD11.2"
+    },
+    {
+      "alias": "severe asthma",
+      "release": "2026-01",
+      "term_key": "CA23"
+    },
+    {
+      "alias": "severe eosinophilic asthma",
+      "release": "2026-01",
+      "term_key": "CA23"
+    },
+    {
+      "alias": "severe allergic asthma",
+      "release": "2026-01",
+      "term_key": "CA23.0"
+    },
+    {
+      "alias": "adenocarcinoma of the prostate",
+      "release": "2026-01",
+      "term_key": "2C82.0"
+    },
+    {
+      "alias": "other specified malignant neoplasms of prostate",
+      "release": "2026-01",
+      "term_key": "2C82.Y"
+    },
+    {
+      "alias": "asthma",
+      "release": "2026-01",
+      "term_key": "CA23"
+    },
+    {
+      "alias": "allergic asthma",
+      "release": "2026-01",
+      "term_key": "CA23.0"
+    },
+    {
+      "alias": "high output syndromes",
+      "release": "2026-01",
+      "term_key": "BD12"
+    },
+    {
+      "alias": "right ventricular failure",
+      "release": "2026-01",
+      "term_key": "BD13"
+    },
+    {
+      "alias": "biventricular failure",
+      "release": "2026-01",
+      "term_key": "BD14"
+    },
+    {
+      "alias": "other specified heart failure",
+      "release": "2026-01",
+      "term_key": "BD1Y"
+    },
+    {
+      "alias": "left ventricular failure, unspecified",
+      "release": "2026-01",
+      "term_key": "BD11.Z"
+    },
+    {
+      "alias": "non-allergic asthma",
+      "release": "2026-01",
+      "term_key": "CA23.1"
+    },
+    {
+      "alias": "other specified forms of asthma or bronchospasm",
+      "release": "2026-01",
+      "term_key": "CA23.2"
+    },
+    {
+      "alias": "unspecified asthma",
+      "release": "2026-01",
+      "term_key": "CA23.3"
+    },
+    {
+      "alias": "allergic asthma with exacerbation",
+      "release": "2026-01",
+      "term_key": "CA23.00"
+    },
+    {
+      "alias": "allergic asthma with status asthmaticus",
+      "release": "2026-01",
+      "term_key": "CA23.01"
+    },
+    {
+      "alias": "allergic asthma, uncomplicated",
+      "release": "2026-01",
+      "term_key": "CA23.02"
+    },
+    {
+      "alias": "non-allergic asthma with exacerbation",
+      "release": "2026-01",
+      "term_key": "CA23.10"
+    },
+    {
+      "alias": "non-allergic asthma with status asthmaticus",
+      "release": "2026-01",
+      "term_key": "CA23.11"
+    },
+    {
+      "alias": "non-allergic asthma, uncomplicated",
+      "release": "2026-01",
+      "term_key": "CA23.12"
+    },
+    {
+      "alias": "aspirin-induced asthma",
+      "release": "2026-01",
+      "term_key": "CA23.20"
+    },
+    {
+      "alias": "exercise-induced bronchospasm",
+      "release": "2026-01",
+      "term_key": "CA23.21"
+    },
+    {
+      "alias": "cough variant asthma",
+      "release": "2026-01",
+      "term_key": "CA23.22"
+    },
+    {
+      "alias": "unspecified asthma with exacerbation",
+      "release": "2026-01",
+      "term_key": "CA23.30"
+    },
+    {
+      "alias": "unspecified asthma with status asthmaticus",
+      "release": "2026-01",
+      "term_key": "CA23.31"
+    },
+    {
+      "alias": "unspecified asthma, uncomplicated",
+      "release": "2026-01",
+      "term_key": "CA23.32"
     }
   ]
 }

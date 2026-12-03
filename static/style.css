@@ -171,7 +171,7 @@ summary { color: var(--green); font-size: 13px; font-weight: 700; }
 .comparison-facts dd { font-size: 13px; font-weight: 400; }
 .filters { display: flex; align-items: flex-end; flex-wrap: wrap; gap: 12px; }
 .filters label { display: grid; gap: 5px; font-weight: 700; font-size: 12px; max-width: 100%; }
-.filters select { color: var(--ink); background: var(--paper); border: 1px solid #a0b4a2; border-radius: 6px; padding: 8px; width: 100%; }
+.filters select, .filters input { color: var(--ink); background: var(--paper); border: 1px solid #a0b4a2; border-radius: 6px; padding: 8px; width: 100%; }
 .directory-count { font-size: 13px; margin: 12px 0; }
 .directory .hero { padding-bottom: 10px; }
 .topic-chips { margin: 0 0 10px; display: flex; flex-wrap: wrap; gap: 5px; }
@@ -246,3 +246,7 @@ summary { color: var(--green); font-size: 13px; font-weight: 700; }
 .registry-fields dt { color: var(--ink); font-size: 13px; }
 .registry-fields dd { color: var(--muted); font-size: 13px; font-weight: 400; }
 .registry-fields dd:last-child { margin-top: 3px; font-size: 12px; }
+.trial-icd { display: grid; gap: 3px; margin: 14px 0 0; }
+.trial-icd dt { margin: 0; }
+.trial-icd dd { display: flex; flex-wrap: wrap; align-items: baseline; gap: 3px 12px; font-size: 13px; }
+.trial-icd dd span { color: var(--muted); font-size: 12px; font-weight: 400; }

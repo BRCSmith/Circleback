@@ -13,7 +13,10 @@ import data
 import sources
 
 LOG = logging.getLogger(__name__)
-DEMO_TRIALS = ("NCT04435626", "NCT00094302", "NCT01920711", "NCT07493590", "NCT07351864", "NCT02901184")
+DEMO_TRIALS = (
+    "NCT04435626", "NCT00094302", "NCT01920711", "NCT07493590",
+    "NCT07351864", "NCT02901184", "NCT02489318", "NCT03624660",
+)
 STATIC = {
     "/": ("index.html", "text/html; charset=utf-8"),
     "/app.js": ("app.js", "text/javascript; charset=utf-8"),
@@ -96,7 +99,7 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     commands = parser.add_subparsers(dest="command", required=True)
     commands.add_parser("init", help="Create tables and load the starter registry directory")
-    commands.add_parser("demo", help="Import and annotate the example heart failure records")
+    commands.add_parser("demo", help="Import the example heart failure and prostate cancer studies")
     importer = commands.add_parser("import", help="Import or refresh ClinicalTrials.gov records")
     importer.add_argument("nct_ids", nargs="+", type=str.upper)
     curator = commands.add_parser("curate", help="Load a JSON file of reviewed evidence and mappings")
