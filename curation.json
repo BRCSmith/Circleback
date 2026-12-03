@@ -1,44 +1,21 @@
 {
-  "chapters": [
-    {
-      "release": "2026-01",
-      "chapter": "02",
-      "title": "Neoplasms",
-      "source_url": "https://icd.who.int/browse/2026-01/mms/en"
-    },
-    {
-      "release": "2026-01",
-      "chapter": "11",
-      "title": "Diseases of the circulatory system",
-      "source_url": "https://icd.who.int/browse/2026-01/mms/en"
-    },
-    {
-      "release": "2026-01",
-      "chapter": "12",
-      "title": "Diseases of the respiratory system",
-      "source_url": "https://icd.who.int/browse/2026-01/mms/en"
-    }
-  ],
   "topics": [
     {
       "slug": "heart-failure",
       "name": "Heart failure",
       "release": "2026-01",
-      "chapter": "11",
       "mapping_url": "https://icd.who.int/browse/2026-01/mms/en#1458683894"
     },
     {
       "slug": "prostate-cancer",
       "name": "Prostate cancer",
       "release": "2026-01",
-      "chapter": "02",
       "mapping_url": "https://icd.who.int/browse/2026-01/mms/en#1552457716"
     },
     {
       "slug": "severe-asthma",
       "name": "Severe asthma",
       "release": "2026-01",
-      "chapter": "12",
       "mapping_url": "https://icd.who.int/browse/2026-01/mms/en#1656445230"
     }
   ],
@@ -1168,7 +1145,6 @@
       "key": "2C82",
       "code": "2C82",
       "title": "Malignant neoplasms of prostate",
-      "chapter": "02",
       "parent_key": null,
       "source_url": "https://icd.who.int/browse/2026-01/mms/en#1552457716"
     },
@@ -1177,7 +1153,6 @@
       "key": "2C82.0",
       "code": "2C82.0",
       "title": "Adenocarcinoma of prostate",
-      "chapter": "02",
       "parent_key": "2C82",
       "source_url": "https://icd.who.int/browse/2026-01/mms/en#1510677183"
     },
@@ -1186,7 +1161,6 @@
       "key": "2C82.Y",
       "code": "2C82.Y",
       "title": "Other specified malignant neoplasms of prostate",
-      "chapter": "02",
       "parent_key": "2C82",
       "source_url": "https://icd.who.int/browse/2026-01/mms/en#1552457716/other"
     },
@@ -1195,7 +1169,6 @@
       "key": "2C82.Z",
       "code": "2C82.Z",
       "title": "Malignant neoplasms of prostate, unspecified",
-      "chapter": "02",
       "parent_key": "2C82",
       "source_url": "https://icd.who.int/browse/2026-01/mms/en#1552457716/unspecified"
     },
@@ -1204,7 +1177,6 @@
       "key": "BlockL1-BD1",
       "code": null,
       "title": "Heart failure",
-      "chapter": "11",
       "parent_key": null,
       "source_url": "https://icd.who.int/browse/2026-01/mms/en#1458683894"
     },
@@ -1213,7 +1185,6 @@
       "key": "BD10",
       "code": "BD10",
       "title": "Congestive heart failure",
-      "chapter": "11",
       "parent_key": "BlockL1-BD1",
       "source_url": "https://icd.who.int/browse/2026-01/mms/en#2136808878"
     },
@@ -1222,7 +1193,6 @@
       "key": "BD11",
       "code": "BD11",
       "title": "Left ventricular failure",
-      "chapter": "11",
       "parent_key": "BlockL1-BD1",
       "source_url": "https://icd.who.int/browse/2026-01/mms/en#437702716"
     },
@@ -1231,7 +1201,6 @@
       "key": "BD11.0",
       "code": "BD11.0",
       "title": "Left ventricular failure with preserved ejection fraction",
-      "chapter": "11",
       "parent_key": "BD11",
       "source_url": "https://icd.who.int/browse/2026-01/mms/en#1428007510"
     },
@@ -1240,7 +1209,6 @@
       "key": "BD11.1",
       "code": "BD11.1",
       "title": "Left ventricular failure with mid range ejection fraction",
-      "chapter": "11",
       "parent_key": "BD11",
       "source_url": "https://icd.who.int/browse/2026-01/mms/en#572130061"
     },
@@ -1249,7 +1217,6 @@
       "key": "BD11.2",
       "code": "BD11.2",
       "title": "Left ventricular failure with reduced ejection fraction",
-      "chapter": "11",
       "parent_key": "BD11",
       "source_url": "https://icd.who.int/browse/2026-01/mms/en#1653508908"
     },
@@ -1258,7 +1225,6 @@
       "key": "BD1Z",
       "code": "BD1Z",
       "title": "Heart failure, unspecified",
-      "chapter": "11",
       "parent_key": "BlockL1-BD1",
       "source_url": "https://icd.who.int/browse/2026-01/mms/en#1458683894/unspecified"
     },
@@ -1267,7 +1233,6 @@
       "key": "CA23",
       "code": "CA23",
       "title": "Asthma",
-      "chapter": "12",
       "parent_key": null,
       "source_url": "https://icd.who.int/browse/2026-01/mms/en#1656445230"
     },
@@ -1276,7 +1241,6 @@
       "key": "CA23.0",
       "code": "CA23.0",
       "title": "Allergic asthma",
-      "chapter": "12",
       "parent_key": "CA23",
       "source_url": "https://icd.who.int/browse/2026-01/mms/en#1870104478"
     },
@@ -1285,7 +1249,6 @@
       "key": "BD12",
       "code": "BD12",
       "title": "High output syndromes",
-      "chapter": "11",
       "parent_key": "BlockL1-BD1",
       "source_url": "https://icd.who.int/browse/2026-01/mms/en#1754821737"
     },
@@ -1294,7 +1257,6 @@
       "key": "BD13",
       "code": "BD13",
       "title": "Right ventricular failure",
-      "chapter": "11",
       "parent_key": "BlockL1-BD1",
       "source_url": "https://icd.who.int/browse/2026-01/mms/en#1594578199"
     },
@@ -1303,7 +1265,6 @@
       "key": "BD14",
       "code": "BD14",
       "title": "Biventricular failure",
-      "chapter": "11",
       "parent_key": "BlockL1-BD1",
       "source_url": "https://icd.who.int/browse/2026-01/mms/en#1992125824"
     },
@@ -1312,7 +1273,6 @@
       "key": "BD1Y",
       "code": "BD1Y",
       "title": "Other specified heart failure",
-      "chapter": "11",
       "parent_key": "BlockL1-BD1",
       "source_url": "https://icd.who.int/browse/2026-01/mms/en#1458683894/other"
     },
@@ -1321,7 +1281,6 @@
       "key": "BD11.Z",
       "code": "BD11.Z",
       "title": "Left ventricular failure, unspecified",
-      "chapter": "11",
       "parent_key": "BD11",
       "source_url": "https://icd.who.int/browse/2026-01/mms/en#437702716/unspecified"
     },
@@ -1330,7 +1289,6 @@
       "key": "CA23.1",
       "code": "CA23.1",
       "title": "Non-allergic asthma",
-      "chapter": "12",
       "parent_key": "CA23",
       "source_url": "https://icd.who.int/browse/2026-01/mms/en#1461326813"
     },
@@ -1339,7 +1297,6 @@
       "key": "CA23.2",
       "code": "CA23.2",
       "title": "Other specified forms of asthma or bronchospasm",
-      "chapter": "12",
       "parent_key": "CA23",
       "source_url": "https://icd.who.int/browse/2026-01/mms/en#347173617"
     },
@@ -1348,7 +1305,6 @@
       "key": "CA23.3",
       "code": "CA23.3",
       "title": "Unspecified asthma",
-      "chapter": "12",
       "parent_key": "CA23",
       "source_url": "https://icd.who.int/browse/2026-01/mms/en#2138913203"
     },
@@ -1357,7 +1313,6 @@
       "key": "CA23.00",
       "code": "CA23.00",
       "title": "Allergic asthma with exacerbation",
-      "chapter": "12",
       "parent_key": "CA23.0",
       "source_url": "https://icd.who.int/browse/2026-01/mms/en#474902557"
     },
@@ -1366,7 +1321,6 @@
       "key": "CA23.01",
       "code": "CA23.01",
       "title": "Allergic asthma with status asthmaticus",
-      "chapter": "12",
       "parent_key": "CA23.0",
       "source_url": "https://icd.who.int/browse/2026-01/mms/en#1600219939"
     },
@@ -1375,7 +1329,6 @@
       "key": "CA23.02",
       "code": "CA23.02",
       "title": "Allergic asthma, uncomplicated",
-      "chapter": "12",
       "parent_key": "CA23.0",
       "source_url": "https://icd.who.int/browse/2026-01/mms/en#1779929269"
     },
@@ -1384,7 +1337,6 @@
       "key": "CA23.10",
       "code": "CA23.10",
       "title": "Non-allergic asthma with exacerbation",
-      "chapter": "12",
       "parent_key": "CA23.1",
       "source_url": "https://icd.who.int/browse/2026-01/mms/en#364410074"
     },
@@ -1393,7 +1345,6 @@
       "key": "CA23.11",
       "code": "CA23.11",
       "title": "Non-allergic asthma with status asthmaticus",
-      "chapter": "12",
       "parent_key": "CA23.1",
       "source_url": "https://icd.who.int/browse/2026-01/mms/en#1596138435"
     },
@@ -1402,7 +1353,6 @@
       "key": "CA23.12",
       "code": "CA23.12",
       "title": "Non-allergic asthma, uncomplicated",
-      "chapter": "12",
       "parent_key": "CA23.1",
       "source_url": "https://icd.who.int/browse/2026-01/mms/en#438028710"
     },
@@ -1411,7 +1361,6 @@
       "key": "CA23.20",
       "code": "CA23.20",
       "title": "Aspirin-induced asthma",
-      "chapter": "12",
       "parent_key": "CA23.2",
       "source_url": "https://icd.who.int/browse/2026-01/mms/en#1030818265"
     },
@@ -1420,7 +1369,6 @@
       "key": "CA23.21",
       "code": "CA23.21",
       "title": "Exercise-induced bronchospasm",
-      "chapter": "12",
       "parent_key": "CA23.2",
       "source_url": "https://icd.who.int/browse/2026-01/mms/en#841017462"
     },
@@ -1429,7 +1377,6 @@
       "key": "CA23.22",
       "code": "CA23.22",
       "title": "Cough variant asthma",
-      "chapter": "12",
       "parent_key": "CA23.2",
       "source_url": "https://icd.who.int/browse/2026-01/mms/en#1466639844"
     },
@@ -1438,7 +1385,6 @@
       "key": "CA23.30",
       "code": "CA23.30",
       "title": "Unspecified asthma with exacerbation",
-      "chapter": "12",
       "parent_key": "CA23.3",
       "source_url": "https://icd.who.int/browse/2026-01/mms/en#753457166"
     },
@@ -1447,7 +1393,6 @@
       "key": "CA23.31",
       "code": "CA23.31",
       "title": "Unspecified asthma with status asthmaticus",
-      "chapter": "12",
       "parent_key": "CA23.3",
       "source_url": "https://icd.who.int/browse/2026-01/mms/en#1480952049"
     },
@@ -1456,7 +1401,6 @@
       "key": "CA23.32",
       "code": "CA23.32",
       "title": "Unspecified asthma, uncomplicated",
-      "chapter": "12",
       "parent_key": "CA23.3",
       "source_url": "https://icd.who.int/browse/2026-01/mms/en#577724120"
     }

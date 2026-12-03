@@ -1,18 +1,8 @@
-CREATE TABLE IF NOT EXISTS chapters (
-    release text NOT NULL,
-    chapter text NOT NULL,
-    title text NOT NULL,
-    source_url text NOT NULL,
-    PRIMARY KEY (release, chapter)
-);
-
 CREATE TABLE IF NOT EXISTS topics (
     slug text PRIMARY KEY,
     name text NOT NULL,
     release text NOT NULL,
-    chapter text NOT NULL,
-    mapping_url text NOT NULL,
-    FOREIGN KEY (release, chapter) REFERENCES chapters
+    mapping_url text NOT NULL
 );
 
 CREATE TABLE IF NOT EXISTS topic_aliases (
@@ -26,16 +16,19 @@ CREATE TABLE IF NOT EXISTS icd11_terms (
     key text NOT NULL,
     code text,
     title text NOT NULL,
-    chapter text NOT NULL,
     parent_key text,
     source_url text NOT NULL,
     PRIMARY KEY (release, key),
     UNIQUE (release, code),
-    FOREIGN KEY (release, chapter) REFERENCES chapters,
     FOREIGN KEY (release, parent_key) REFERENCES icd11_terms,
     CHECK (code IS NULL OR code = key),
     CHECK (parent_key IS DISTINCT FROM key)
 );
+
+-- Chapter metadata is resolved from the WHO release referenced by each scope.
+ALTER TABLE topics DROP COLUMN IF EXISTS chapter;
+ALTER TABLE icd11_terms DROP COLUMN IF EXISTS chapter;
+DROP TABLE IF EXISTS chapters;
 
 CREATE TABLE IF NOT EXISTS topic_icd11_scopes (
     topic text PRIMARY KEY REFERENCES topics,

@@ -11,6 +11,8 @@ let requestNumber = 0;
 let directoryChapter = "";
 let directoryKind = "";
 let directoryQuery = "";
+let chapterLookup = new Map();
+let chapterLookupPending = true;
 let importing = false;
 
 const labels = {
@@ -283,11 +285,21 @@ function registryScope(topic) {
   return catalog.icd11.find((term) => term.release === topic.release && term.key === topic.icd11_key);
 }
 
+function chapterLink(chapter) {
+  return chapter ? sourceLink(chapter.source_url, `Chapter ${chapter.chapter}`) : "";
+}
+
+function trialDiscoveryLabel(topic, chapter) {
+  return chapter ? `ICD-11 ${chapter.chapter} · ${topic.name}` : `${topic.name} registries`;
+}
+
 function registryTopicLinks(topics) {
   return topics.map((topic) => {
     const scope = registryScope(topic);
     const disease = scope?.code ? `ICD-11 ${scope.code} · ${topic.name}` : topic.name;
-    return `${sourceLink(scope?.source_url || topic.mapping_url, disease)}${sourceLink(topic.chapter_url, `Chapter ${topic.chapter}`)}`;
+    const chapter = chapterLookup.get(topic.slug);
+    return `${sourceLink(scope?.source_url || topic.mapping_url, disease)}
+      <span data-chapter-link="${escape(topic.slug)}" ${chapter ? "" : "hidden"}>${chapterLink(chapter)}</span>`;
   }).join("");
 }
 
@@ -337,7 +349,8 @@ function renderTrial(detail, activeTab) {
     <div class="breadcrumb"><span>Trial explorer</span><span aria-hidden="true">/</span><span>${escape(trial.nct_id)}</span></div>
     <div class="hero"><div class="hero-meta">
       ${chip(words(trial.status), upcoming.has(trial.status) ? "sage" : "")}
-      ${topics.map((topic) => `<a class="topic-tag" href="#registries" data-chapter="${escape(topic.chapter)}">ICD-11 ${escape(topic.chapter)} · ${escape(topic.name)}</a>`).join("")}</div>
+      ${topics.map((topic) => `<a class="topic-tag" href="#registries" data-discovery-topic="${escape(topic.slug)}">
+        ${escape(trialDiscoveryLabel(topic, chapterLookup.get(topic.slug)))}</a>`).join("")}</div>
       <h1>${escape(trialName(trial))}</h1>
       ${trial.acronym ? `<p class="trial-subtitle">${escape(trial.title)}</p>` : ""}
       <div class="hero-source">${sourceLink(trial.source_url, "ClinicalTrials.gov record")}
@@ -363,7 +376,7 @@ function registryResults() {
   for (const registry of catalog.registries) {
     if (directoryKind && registry.kind !== directoryKind) continue;
     const topics = catalog.topics.filter((topic) => registry.topics.includes(topic.slug) &&
-      (!directoryChapter || topic.chapter === directoryChapter));
+      (!directoryChapter || chapterLookup.get(topic.slug)?.chapter === directoryChapter));
     if (directoryChapter && !topics.length) continue;
     const exactOrNarrower = topics.some((topic) => direct.has(topic.icd11_key));
     const broader = topics.some((topic) => parents.has(topic.icd11_key));
@@ -378,15 +391,21 @@ function registryResults() {
       '<p class="empty">No registries match these filters.</p>'}`;
 }
 
+function chapterOptions() {
+  const chapters = [...new Map([...chapterLookup.values()].map((chapter) => [chapter.chapter, chapter])).values()]
+    .sort((left, right) => left.chapter.localeCompare(right.chapter));
+  const placeholder = chapterLookupPending ? "Loading chapters…" : chapters.length ? "All chapters" : "Chapters unavailable";
+  return `<option value="">${placeholder}</option>${chapters.map((chapter) =>
+    `<option value="${escape(chapter.chapter)}" ${chapter.chapter === directoryChapter ? "selected" : ""}>${escape(chapter.chapter + " · " + chapter.title)}</option>`).join("")}`;
+}
+
 function renderDirectory() {
-  const chapters = [...new Map(catalog.topics.map((topic) => [topic.chapter, topic])).values()];
   main.innerHTML = `<div class="workspace directory">
     <div class="breadcrumb"><span>Registry directory</span></div>
     <div class="hero"><h1>Registry directory</h1><p class="trial-subtitle">Trial registration sources and disease-specific clinical quality registries.</p></div>
     <div class="filters">
       <label>Disease or ICD-11 code<input id="registry-query" type="search" placeholder="e.g. 2C82 or prostate cancer" value="${escape(directoryQuery)}"></label>
-      <label>ICD-11 MMS chapter<select id="chapter-filter"><option value="">All chapters</option>
-        ${chapters.map((chapter) => `<option value="${escape(chapter.chapter)}" ${chapter.chapter === directoryChapter ? "selected" : ""}>${escape(chapter.chapter + " · " + chapter.chapter_title)}</option>`).join("")}</select></label>
+      <label>ICD-11 MMS chapter<select id="chapter-filter" ${chapterLookup.size ? "" : "disabled"}>${chapterOptions()}</select></label>
       <label>Registry type<select id="kind-filter"><option value="">All registry types</option>
         ${["trial_registry", "quality_registry", "aggregator"].map((kind) =>
           `<option value="${kind}" ${kind === directoryKind ? "selected" : ""}>${escape(label(kind))}</option>`).join("")}</select></label>
@@ -561,11 +580,13 @@ document.querySelector("#registry-nav").addEventListener("click", () => {
 });
 
 main.addEventListener("click", (event) => {
-  const tag = event.target.closest("[data-chapter]");
+  const tag = event.target.closest("[data-discovery-topic]");
   if (tag) {
-    directoryChapter = tag.dataset.chapter;
+    const topic = catalog.topics.find((item) => item.slug === tag.dataset.discoveryTopic);
+    const chapter = chapterLookup.get(topic.slug);
+    directoryChapter = chapter?.chapter || "";
     directoryKind = "";
-    directoryQuery = "";
+    directoryQuery = chapter ? "" : topic.name;
   }
 });
 
@@ -585,6 +606,27 @@ main.addEventListener("input", (event) => {
 });
 
 window.addEventListener("hashchange", draw);
+request("/api/icd11/chapters").then((result) => {
+  chapterLookup = new Map(Object.entries(result));
+}).catch(() => {
+  chapterLookup.clear();
+}).finally(() => {
+  chapterLookupPending = false;
+  const filter = document.querySelector("#chapter-filter");
+  if (filter) {
+    filter.innerHTML = chapterOptions();
+    filter.disabled = !chapterLookup.size;
+  }
+  for (const node of main.querySelectorAll("[data-chapter-link]")) {
+    const chapter = chapterLookup.get(node.dataset.chapterLink);
+    node.innerHTML = chapterLink(chapter);
+    node.hidden = !chapter;
+  }
+  for (const node of main.querySelectorAll("[data-discovery-topic]")) {
+    const topic = catalog.topics.find((item) => item.slug === node.dataset.discoveryTopic);
+    node.textContent = trialDiscoveryLabel(topic, chapterLookup.get(topic.slug));
+  }
+});
 request("/api/catalog").then((result) => {
   catalog = result;
   return draw();

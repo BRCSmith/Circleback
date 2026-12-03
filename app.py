@@ -48,6 +48,12 @@ class Handler(BaseHTTPRequestHandler):
             if path == "/api/catalog":
                 self.respond(200, data.catalog())
                 return
+            if path == "/api/icd11/chapters":
+                try:
+                    self.respond(200, data.chapter_discovery())
+                except sources.SourceError as error:
+                    self.respond(503, {"error": str(error)})
+                return
             if path.startswith("/api/registries/"):
                 slug = path.removeprefix("/api/registries/")
                 detail = data.registry_detail(slug)

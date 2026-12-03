@@ -37,7 +37,7 @@ def upsert(db, table, record, keys, update=True):
 
 def load_catalog(db, curated):
     for table, keys in (
-        ("chapters", ("release", "chapter")), ("topics", ("slug",)),
+        ("topics", ("slug",)),
         ("topic_aliases", ("alias", "topic")), ("registries", ("slug",)),
         ("icd11_terms", ("release", "key")),
         ("topic_icd11_scopes", ("topic",)),
@@ -48,12 +48,15 @@ def load_catalog(db, curated):
         ("registry_datapoints", ("registry", "key")),
     ):
         for row in curated.get(table, []):
+            if table in ("topics", "icd11_terms") and "chapter" in row:
+                row = {key: value for key, value in row.items() if key != "chapter"}
             upsert(db, table, row, keys)
 
 
 def init():
     curated = json.loads((ROOT / "curation.json").read_text())
     with connect() as db:
+        lock_writes(db)
         db.execute((ROOT / "schema.sql").read_text())
         load_catalog(db, curated)
 
@@ -202,20 +205,37 @@ def catalog():
             ORDER BY t.start_date DESC NULLS LAST, t.nct_id
         """).fetchall()
         topics = db.execute("""
-            SELECT t.*, c.title AS chapter_title, c.source_url AS chapter_url, s.term_key AS icd11_key
-            FROM topics t JOIN chapters c USING (release, chapter)
+            SELECT t.*, s.term_key AS icd11_key
+            FROM topics t
             LEFT JOIN topic_icd11_scopes s ON (s.topic, s.release) = (t.slug, t.release)
-            ORDER BY t.chapter, t.name
+            ORDER BY t.name
         """).fetchall()
         registries = db.execute("""
             SELECT r.*, ARRAY(SELECT topic FROM registry_topics rt WHERE rt.registry = r.slug ORDER BY topic) AS topics
             FROM registries r ORDER BY r.kind, r.name
         """).fetchall()
         icd11 = db.execute("""
-            SELECT key, code, release, title, chapter, parent_key, source_url
+            SELECT key, code, release, title, parent_key, source_url
             FROM icd11_terms ORDER BY release, key
         """).fetchall()
     return dict(trials=trials, topics=topics, registries=registries, icd11=icd11)
+
+
+def chapter_discovery():
+    with connect() as db:
+        scopes = db.execute("""
+            SELECT s.topic, s.release, s.term_key
+            FROM topic_icd11_scopes s JOIN topics t ON (s.topic, s.release) = (t.slug, t.release)
+            ORDER BY s.topic
+        """).fetchall()
+    releases = {release: sources.who_mms_chapters(release) for release in {s["release"] for s in scopes}}
+    chapters = {}
+    for scope in scopes:
+        by_key, by_number = releases[scope["release"]]
+        chapter = by_number.get(by_key.get(scope["term_key"]))
+        if chapter:
+            chapters[scope["topic"]] = chapter
+    return chapters
 
 
 def registry_detail(slug):

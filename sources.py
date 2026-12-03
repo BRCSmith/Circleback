@@ -1,15 +1,20 @@
 """Public source access and normalization."""
 
+import csv
+import json
 import re
+from functools import lru_cache
 from html import unescape
+from io import BytesIO, TextIOWrapper
 from urllib.error import HTTPError, URLError
 from urllib.parse import quote, unquote, urlencode
 from urllib.request import Request, urlopen
-import json
+from zipfile import BadZipFile, ZipFile
 
 CTG = "https://clinicaltrials.gov"
 EUROPE_PMC = "https://www.ebi.ac.uk/europepmc/webservices/rest"
 CROSSREF = "https://api.crossref.org"
+WHO_RELEASE_FILES = "https://icdcdn.who.int/static/releasefiles"
 NCT = re.compile(r"NCT[0-9]{8}")
 DOI = re.compile(r"10\.[0-9]{4,9}/[^\s]+", re.I)
 CITATION_DOI = re.compile(r"\bdoi:\s*(10\.[0-9]{4,9}/[^\s]+)", re.I)
@@ -32,6 +37,41 @@ def get_json(url, *, label, params=None, timeout=12):
         raise SourceError(label, error.code) from error
     except (URLError, TimeoutError, ValueError) as error:
         raise SourceError(label) from error
+
+
+@lru_cache(maxsize=4)
+def who_mms_chapters(release):
+    """Look up chapter membership and labels from a versioned WHO MMS export."""
+    label = "WHO ICD-11 MMS chapter lookup"
+    if not re.fullmatch(r"[0-9]{4}-(0[1-9]|1[0-2])", release):
+        raise SourceError(label)
+    tabulation = "SimpleTabulation-ICD-11-MMS-en"
+    url = f"{WHO_RELEASE_FILES}/{release}/{tabulation}.zip"
+    browser = f"https://icd.who.int/browse/{release}/mms/en"
+    keys = {}
+    chapters = {}
+    try:
+        with urlopen(url, timeout=8) as response:
+            archive = BytesIO(response.read())
+        with ZipFile(archive) as release_files, release_files.open(f"{tabulation}.txt") as raw:
+            rows = csv.DictReader(TextIOWrapper(raw, encoding="utf-8-sig", newline=""), delimiter="\t")
+            for row in rows:
+                number = row["ChapterNo"]
+                if row["ClassKind"] == "chapter" and number:
+                    fragment = row["Linearization URI"].rsplit("/", 1)[-1]
+                    chapters[number] = {
+                        "chapter": number, "title": row["Title"], "release": release,
+                        "source_url": f"{browser}#{quote(fragment, safe='')}",
+                    }
+                elif number and (key := row["Code"] or row["BlockId"]):
+                    keys[key] = number
+    except HTTPError as error:
+        raise SourceError(label, error.code) from error
+    except (URLError, TimeoutError, BadZipFile, KeyError, ValueError, csv.Error) as error:
+        raise SourceError(label) from error
+    if not chapters:
+        raise SourceError(label)
+    return keys, chapters
 
 
 def normalized_doi(value):
